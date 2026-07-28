@@ -1,0 +1,301 @@
+applicant_id,age,country,region,status,monthly_household_income_usd,has_portfolio,experience_months,prior_program_winner,identity_verified,application_complete,recommendation_count,consent_to_processing,broken_eligible,fixed_eligible,decision_flipped
+APL-0001,25,Senegal,Thiès,student,220,True,6,False,True,True,1,True,False,True,True
+APL-0002,17,Nigeria,Rivers,recent_graduate,200,False,34,False,True,True,2,True,False,False,False
+APL-0003,25,Nigeria,Abuja,recent_graduate,210,False,21,False,True,True,1,True,True,True,False
+APL-0004,20,Nigeria,Oyo,recent_graduate,130,True,23,False,True,True,1,True,False,False,False
+APL-0005,20,Nigeria,Oyo,student,250,True,23,False,True,True,2,True,False,False,False
+APL-0006,34,Nigeria,Kaduna,unemployed,230,True,24,False,True,True,1,True,False,False,False
+APL-0007,18,Sierra Leone,Kenema,student,330,True,13,False,True,True,1,True,False,True,True
+APL-0008,21,Liberia,Bong,unemployed,160,True,35,False,True,True,1,True,False,True,True
+APL-0009,24,Gambia,Banjul,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0010,24,Ghana,Greater Accra,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0011,25,Nigeria,Rivers,unemployed,560,True,6,False,True,True,1,True,False,False,False
+APL-0012,24,Sierra Leone,Western Area,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0013,19,Nigeria,Lagos,recent_graduate,540,True,4,False,True,True,2,True,False,False,False
+APL-0014,30,Nigeria,Abuja,recent_graduate,420,False,12,False,True,True,1,True,False,False,False
+APL-0015,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0016,33,Nigeria,Abuja,recent_graduate,250,False,13,False,True,True,1,True,False,False,False
+APL-0017,24,Ghana,Greater Accra,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0018,20,Nigeria,Abuja,unemployed,200,True,28,False,True,True,2,True,True,True,False
+APL-0019,24,Sierra Leone,Western Area,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0020,18,Nigeria,Abuja,recent_graduate,320,True,24,False,True,True,1,True,True,True,False
+APL-0021,24,Gambia,Kanifing,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0022,24,Ghana,Greater Accra,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0023,24,Ghana,Greater Accra,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0024,26,Nigeria,Oyo,unemployed,280,False,4,True,True,True,0,True,False,False,False
+APL-0025,28,Ghana,Greater Accra,student,230,True,10,False,True,True,3,True,False,True,True
+APL-0026,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0027,25,Nigeria,Rivers,recent_graduate,390,True,3,True,True,True,0,True,False,False,False
+APL-0028,24,Senegal,Kaolack,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0029,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0030,21,Liberia,Nimba,recent_graduate,180,False,11,False,True,True,1,True,False,True,True
+APL-0031,24,Sierra Leone,Kenema,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0032,24,Nigeria,Abuja,employed,90,False,25,False,True,False,1,True,False,False,False
+APL-0033,34,Nigeria,Kano,employed,90,True,16,False,False,True,0,True,False,False,False
+APL-0034,24,Senegal,Dakar,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0035,23,Senegal,Saint-Louis,unemployed,350,True,21,False,True,True,3,True,False,True,True
+APL-0036,26,Senegal,Thiès,recent_graduate,200,True,24,False,True,True,1,True,False,True,True
+APL-0037,30,Nigeria,Rivers,student,460,False,29,False,True,True,2,True,False,False,False
+APL-0038,24,Senegal,Saint-Louis,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0039,24,Ghana,Central,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0040,20,Nigeria,Oyo,unemployed,220,True,33,False,True,False,0,True,False,False,False
+APL-0041,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0042,24,Ghana,Central,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0043,21,Nigeria,Kaduna,student,210,True,26,False,True,True,2,True,False,False,False
+APL-0044,24,Sierra Leone,Makeni,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0045,24,Senegal,Kaolack,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0046,24,Ghana,Greater Accra,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0047,27,Nigeria,Oyo,recent_graduate,250,False,26,False,True,True,1,False,False,False,False
+APL-0048,18,Nigeria,Lagos,unemployed,230,True,1,False,True,True,0,True,False,False,False
+APL-0049,24,Ghana,Ashanti,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0050,24,Ghana,Central,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0051,24,Gambia,Mansakonko,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0052,31,Nigeria,Kaduna,employed,170,True,33,False,True,True,1,True,False,False,False
+APL-0053,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0054,27,Nigeria,Abuja,recent_graduate,390,True,16,False,True,True,1,True,False,False,False
+APL-0055,24,Gambia,Mansakonko,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0056,24,Senegal,Kaolack,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0057,27,Nigeria,Lagos,unemployed,550,True,11,False,True,True,1,True,False,False,False
+APL-0058,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0059,24,Senegal,Dakar,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0060,32,Nigeria,Lagos,student,440,False,3,False,True,False,0,True,False,False,False
+APL-0061,24,Ghana,Central,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0062,24,Sierra Leone,Bo,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0063,24,Ghana,Eastern,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0064,24,Gambia,Kanifing,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0065,24,Ghana,Central,recent_graduate,250,True,8,False,True,True,1,True,False,True,True
+APL-0066,25,Ghana,Greater Accra,recent_graduate,130,True,36,False,True,True,2,True,False,True,True
+APL-0067,33,Sierra Leone,Makeni,student,250,True,27,False,True,True,1,True,False,False,False
+APL-0068,27,Senegal,Kaolack,employed,520,True,25,False,True,True,1,True,False,False,False
+APL-0069,33,Gambia,Banjul,recent_graduate,500,False,29,False,True,True,2,True,False,False,False
+APL-0070,34,Sierra Leone,Bo,student,260,True,31,False,False,True,1,True,False,False,False
+APL-0071,19,Ghana,Ashanti,recent_graduate,150,True,7,False,True,False,1,True,False,False,False
+APL-0072,32,Nigeria,Abuja,recent_graduate,370,True,24,False,True,True,0,True,False,False,False
+APL-0073,27,Sierra Leone,Kenema,employed,600,True,19,False,True,True,2,True,False,False,False
+APL-0074,34,Ghana,Central,recent_graduate,370,False,12,False,True,True,2,True,False,False,False
+APL-0075,29,Nigeria,Oyo,recent_graduate,500,False,9,False,True,True,1,True,False,False,False
+APL-0076,33,Liberia,Grand Bassa,recent_graduate,80,False,26,False,False,True,2,True,False,False,False
+APL-0077,19,Senegal,Saint-Louis,recent_graduate,510,False,24,False,True,True,1,True,False,False,False
+APL-0078,26,Senegal,Thiès,student,550,True,6,False,True,True,0,True,False,False,False
+APL-0079,18,Nigeria,Kano,recent_graduate,300,True,9,False,True,True,1,True,True,True,False
+APL-0080,24,Senegal,Kaolack,recent_graduate,450,True,29,False,True,True,3,True,False,False,False
+APL-0081,19,Nigeria,Oyo,recent_graduate,300,False,19,False,True,True,2,True,False,False,False
+APL-0082,24,Nigeria,Oyo,recent_graduate,440,True,18,False,True,False,2,True,False,False,False
+APL-0083,18,Ghana,Central,unemployed,260,False,14,False,True,True,2,True,False,True,True
+APL-0084,21,Senegal,Dakar,unemployed,480,False,19,False,True,True,0,True,False,False,False
+APL-0085,23,Nigeria,Abuja,recent_graduate,580,True,23,False,True,True,1,True,False,False,False
+APL-0086,27,Ghana,Greater Accra,unemployed,370,False,9,False,True,True,2,True,False,False,False
+APL-0087,19,Liberia,Grand Bassa,recent_graduate,80,True,7,False,True,True,1,True,False,True,True
+APL-0088,24,Gambia,Mansakonko,student,90,False,35,False,True,True,2,True,False,True,True
+APL-0089,20,Senegal,Thiès,unemployed,100,False,19,False,True,True,1,True,False,True,True
+APL-0090,34,Nigeria,Oyo,employed,450,False,9,False,True,True,1,True,False,False,False
+APL-0091,23,Nigeria,Oyo,unemployed,360,False,23,True,True,True,3,True,False,False,False
+APL-0092,20,Nigeria,Oyo,student,130,False,1,True,True,False,2,True,False,False,False
+APL-0093,23,Sierra Leone,Bo,recent_graduate,290,False,0,False,False,False,1,True,False,False,False
+APL-0094,21,Nigeria,Lagos,employed,300,False,15,False,True,True,0,True,False,False,False
+APL-0095,31,Nigeria,Kano,student,400,False,28,False,False,True,2,True,False,False,False
+APL-0096,17,Ghana,Greater Accra,recent_graduate,380,False,27,False,True,False,0,True,False,False,False
+APL-0097,25,Senegal,Saint-Louis,student,320,False,33,False,True,True,2,True,False,True,True
+APL-0098,34,Senegal,Thiès,employed,350,True,14,False,True,True,2,True,False,False,False
+APL-0099,21,Nigeria,Kaduna,student,380,True,5,True,True,True,2,True,False,False,False
+APL-0100,27,Ghana,Greater Accra,recent_graduate,340,True,27,False,True,False,1,True,False,False,False
+APL-0101,32,Ghana,Ashanti,student,140,True,35,False,True,True,2,True,False,False,False
+APL-0102,34,Gambia,Banjul,unemployed,460,False,17,True,True,True,3,True,False,False,False
+APL-0103,29,Nigeria,Lagos,student,170,False,1,True,True,True,1,True,False,False,False
+APL-0104,19,Nigeria,Lagos,recent_graduate,170,True,3,False,True,True,1,True,True,True,False
+APL-0105,20,Nigeria,Kano,unemployed,350,True,31,False,True,True,3,True,True,True,False
+APL-0106,21,Nigeria,Kano,employed,260,True,0,False,True,True,1,True,False,False,False
+APL-0107,28,Ghana,Greater Accra,unemployed,330,False,2,False,True,True,1,True,False,False,False
+APL-0108,26,Nigeria,Lagos,unemployed,330,True,20,False,False,True,2,True,False,False,False
+APL-0109,30,Ghana,Central,student,410,True,19,False,True,True,0,True,False,False,False
+APL-0110,28,Ghana,Eastern,student,540,False,9,False,True,True,1,True,False,False,False
+APL-0111,32,Senegal,Kaolack,student,560,True,28,False,True,True,3,True,False,False,False
+APL-0112,31,Gambia,Banjul,recent_graduate,380,True,19,False,True,True,0,True,False,False,False
+APL-0113,26,Nigeria,Lagos,recent_graduate,490,False,5,False,True,True,1,True,False,False,False
+APL-0114,23,Liberia,Bong,recent_graduate,460,True,9,False,True,True,2,False,False,False,False
+APL-0115,18,Nigeria,Abuja,unemployed,530,True,28,False,True,True,3,True,False,False,False
+APL-0116,18,Sierra Leone,Kenema,unemployed,120,True,35,False,True,True,2,True,False,True,True
+APL-0117,21,Liberia,Bong,recent_graduate,270,False,25,False,True,True,1,True,False,True,True
+APL-0118,33,Nigeria,Lagos,student,490,False,32,False,True,True,1,True,False,False,False
+APL-0119,21,Ghana,Ashanti,student,120,True,6,False,True,True,1,True,False,True,True
+APL-0120,29,Liberia,Nimba,unemployed,180,True,10,False,True,True,2,True,False,True,True
+APL-0121,31,Senegal,Thiès,unemployed,420,True,30,False,True,True,1,True,False,False,False
+APL-0122,33,Sierra Leone,Makeni,unemployed,180,False,8,False,True,True,1,True,False,False,False
+APL-0123,20,Senegal,Saint-Louis,recent_graduate,130,False,17,False,True,True,0,True,False,False,False
+APL-0124,17,Sierra Leone,Makeni,employed,110,True,23,False,False,True,0,True,False,False,False
+APL-0125,21,Sierra Leone,Bo,unemployed,100,True,30,False,True,True,1,True,False,True,True
+APL-0126,21,Nigeria,Rivers,student,540,False,27,False,True,True,0,True,False,False,False
+APL-0127,20,Sierra Leone,Makeni,recent_graduate,460,True,32,False,True,True,0,True,False,False,False
+APL-0128,19,Ghana,Eastern,student,120,False,34,False,False,True,1,True,False,False,False
+APL-0129,25,Senegal,Dakar,employed,300,False,22,False,True,True,1,True,False,False,False
+APL-0130,27,Nigeria,Kaduna,recent_graduate,190,False,29,False,True,True,0,True,False,False,False
+APL-0131,23,Gambia,Banjul,student,580,True,2,False,True,True,2,True,False,False,False
+APL-0132,26,Nigeria,Kano,unemployed,570,True,21,False,True,True,1,True,False,False,False
+APL-0133,22,Gambia,Mansakonko,recent_graduate,520,True,33,False,True,True,1,False,False,False,False
+APL-0134,20,Nigeria,Lagos,student,280,False,19,False,True,True,1,True,True,True,False
+APL-0135,30,Senegal,Saint-Louis,employed,480,False,3,True,True,True,2,True,False,False,False
+APL-0136,31,Gambia,Banjul,student,160,True,23,False,False,True,0,True,False,False,False
+APL-0137,19,Nigeria,Rivers,recent_graduate,160,True,25,False,True,False,0,True,False,False,False
+APL-0138,20,Ghana,Eastern,employed,570,True,28,False,True,True,3,True,False,False,False
+APL-0139,22,Nigeria,Kaduna,student,360,False,20,False,True,True,1,True,False,False,False
+APL-0140,22,Nigeria,Kano,unemployed,400,True,12,False,True,True,1,True,False,False,False
+APL-0141,21,Ghana,Greater Accra,employed,120,True,30,False,True,True,0,True,False,False,False
+APL-0142,33,Senegal,Saint-Louis,recent_graduate,160,False,35,False,True,False,1,True,False,False,False
+APL-0143,21,Nigeria,Kano,student,180,True,14,False,False,True,2,True,False,False,False
+APL-0144,21,Senegal,Saint-Louis,recent_graduate,470,True,32,False,True,True,0,True,False,False,False
+APL-0145,18,Liberia,Montserrado,recent_graduate,130,True,36,False,True,True,1,True,False,True,True
+APL-0146,26,Liberia,Grand Bassa,recent_graduate,230,False,25,False,True,True,1,True,False,True,True
+APL-0147,27,Nigeria,Kaduna,unemployed,280,False,22,False,True,True,1,True,False,False,False
+APL-0148,24,Ghana,Ashanti,student,140,True,24,False,True,False,3,True,False,False,False
+APL-0149,23,Gambia,Kanifing,unemployed,390,False,29,False,True,True,3,True,False,False,False
+APL-0150,28,Gambia,Banjul,student,110,True,30,False,True,True,0,True,False,False,False
+APL-0151,18,Nigeria,Oyo,recent_graduate,110,False,12,False,True,True,1,True,False,False,False
+APL-0152,20,Sierra Leone,Bo,unemployed,140,True,21,False,True,True,1,True,False,True,True
+APL-0153,27,Nigeria,Oyo,student,410,True,32,False,False,True,1,True,False,False,False
+APL-0154,33,Liberia,Grand Bassa,recent_graduate,530,True,30,False,True,True,3,True,False,False,False
+APL-0155,17,Sierra Leone,Makeni,unemployed,240,False,36,False,True,True,1,True,False,False,False
+APL-0156,24,Sierra Leone,Western Area,recent_graduate,440,False,7,False,True,True,1,True,False,False,False
+APL-0157,32,Ghana,Greater Accra,unemployed,530,True,13,False,False,True,1,True,False,False,False
+APL-0158,34,Ghana,Eastern,recent_graduate,510,False,16,False,True,True,1,True,False,False,False
+APL-0159,26,Gambia,Kanifing,student,520,False,20,False,True,False,2,True,False,False,False
+APL-0160,29,Ghana,Eastern,recent_graduate,570,False,18,True,False,True,3,True,False,False,False
+APL-0161,34,Sierra Leone,Kenema,student,430,False,8,False,True,True,0,True,False,False,False
+APL-0162,20,Nigeria,Oyo,student,290,False,6,False,True,False,3,True,False,False,False
+APL-0163,32,Senegal,Kaolack,employed,490,True,18,False,True,False,0,True,False,False,False
+APL-0164,18,Ghana,Ashanti,unemployed,340,False,11,False,True,True,2,True,False,True,True
+APL-0165,26,Sierra Leone,Western Area,employed,80,True,6,False,True,True,2,True,False,False,False
+APL-0166,33,Liberia,Grand Bassa,student,250,True,7,False,True,True,2,True,False,False,False
+APL-0167,23,Nigeria,Abuja,student,470,False,25,False,True,True,2,True,False,False,False
+APL-0168,24,Nigeria,Lagos,recent_graduate,240,True,28,False,False,True,2,True,False,False,False
+APL-0169,18,Senegal,Dakar,unemployed,370,True,25,False,True,True,2,True,False,False,False
+APL-0170,28,Senegal,Thiès,employed,220,False,30,False,True,True,1,True,False,False,False
+APL-0171,23,Ghana,Ashanti,recent_graduate,510,False,5,False,True,True,3,True,False,False,False
+APL-0172,23,Sierra Leone,Bo,employed,180,True,33,False,True,True,1,True,False,False,False
+APL-0173,21,Ghana,Central,student,370,True,35,False,True,True,1,True,False,False,False
+APL-0174,18,Sierra Leone,Makeni,recent_graduate,300,False,34,False,False,True,3,True,False,False,False
+APL-0175,30,Nigeria,Kano,unemployed,320,True,24,False,True,True,1,True,True,True,False
+APL-0176,34,Nigeria,Oyo,student,410,True,14,False,True,False,1,True,False,False,False
+APL-0177,24,Ghana,Ashanti,recent_graduate,370,True,17,False,True,True,0,True,False,False,False
+APL-0178,17,Senegal,Thiès,employed,210,True,2,False,True,True,1,True,False,False,False
+APL-0179,18,Ghana,Ashanti,recent_graduate,400,False,14,False,True,True,1,True,False,False,False
+APL-0180,21,Nigeria,Kaduna,recent_graduate,410,True,19,False,True,True,2,True,False,False,False
+APL-0181,18,Senegal,Saint-Louis,recent_graduate,490,False,33,False,True,True,1,True,False,False,False
+APL-0182,26,Ghana,Ashanti,employed,590,True,3,False,False,True,0,True,False,False,False
+APL-0183,31,Nigeria,Kano,unemployed,130,True,12,True,True,True,0,True,False,False,False
+APL-0184,34,Sierra Leone,Bo,recent_graduate,380,True,21,False,True,True,1,True,False,False,False
+APL-0185,24,Sierra Leone,Bo,unemployed,330,False,35,False,True,True,2,True,False,True,True
+APL-0186,31,Nigeria,Lagos,employed,590,False,30,False,True,True,1,True,False,False,False
+APL-0187,17,Liberia,Bong,unemployed,430,False,26,False,True,True,1,True,False,False,False
+APL-0188,27,Ghana,Eastern,employed,560,False,31,False,True,True,0,True,False,False,False
+APL-0189,18,Nigeria,Rivers,employed,100,False,4,False,True,True,1,True,False,False,False
+APL-0190,17,Nigeria,Abuja,unemployed,400,True,3,False,True,True,1,True,False,False,False
+APL-0191,17,Nigeria,Lagos,recent_graduate,410,False,34,False,True,True,2,True,False,False,False
+APL-0192,20,Liberia,Nimba,student,230,True,33,False,True,True,0,True,False,False,False
+APL-0193,24,Ghana,Eastern,student,510,False,5,False,True,True,0,True,False,False,False
+APL-0194,17,Ghana,Ashanti,student,130,True,27,False,True,False,3,True,False,False,False
+APL-0195,32,Liberia,Bong,student,100,False,17,False,True,True,3,True,False,False,False
+APL-0196,29,Gambia,Banjul,recent_graduate,270,True,15,False,True,True,1,True,False,True,True
+APL-0197,19,Senegal,Saint-Louis,unemployed,110,True,14,False,True,True,3,True,False,True,True
+APL-0198,25,Sierra Leone,Makeni,student,390,True,35,False,True,True,2,True,False,False,False
+APL-0199,19,Senegal,Dakar,unemployed,250,True,9,False,True,True,0,True,False,False,False
+APL-0200,21,Nigeria,Lagos,student,190,True,35,False,True,True,1,True,True,True,False
+APL-0201,29,Ghana,Greater Accra,recent_graduate,260,True,5,False,True,False,1,True,False,False,False
+APL-0202,25,Senegal,Saint-Louis,student,250,True,4,False,True,True,2,True,False,True,True
+APL-0203,32,Gambia,Kanifing,unemployed,370,True,19,True,True,True,1,True,False,False,False
+APL-0204,21,Ghana,Eastern,recent_graduate,280,False,12,False,True,True,1,True,False,True,True
+APL-0205,24,Senegal,Saint-Louis,employed,320,True,25,False,False,True,3,True,False,False,False
+APL-0206,31,Sierra Leone,Bo,student,360,False,4,False,True,True,1,True,False,False,False
+APL-0207,30,Nigeria,Oyo,unemployed,120,True,30,False,True,False,2,True,False,False,False
+APL-0208,34,Nigeria,Rivers,employed,480,False,6,False,True,True,2,True,False,False,False
+APL-0209,29,Gambia,Brikama,unemployed,580,True,0,True,True,True,1,True,False,False,False
+APL-0210,31,Nigeria,Kaduna,recent_graduate,450,False,9,False,True,True,1,True,False,False,False
+APL-0211,21,Nigeria,Kano,employed,270,True,13,False,True,True,2,True,False,False,False
+APL-0212,20,Nigeria,Lagos,student,290,False,10,False,True,True,1,True,True,True,False
+APL-0213,29,Ghana,Ashanti,recent_graduate,190,False,27,False,True,True,1,True,False,True,True
+APL-0214,25,Nigeria,Kaduna,student,590,False,36,False,True,True,1,True,False,False,False
+APL-0215,33,Nigeria,Kaduna,employed,280,False,25,False,True,True,1,True,False,False,False
+APL-0216,19,Senegal,Thiès,student,280,True,19,False,True,True,1,True,False,True,True
+APL-0217,32,Ghana,Ashanti,recent_graduate,430,True,18,False,True,True,0,True,False,False,False
+APL-0218,29,Nigeria,Rivers,student,400,False,26,False,True,True,1,True,False,False,False
+APL-0219,26,Nigeria,Lagos,unemployed,250,True,18,False,True,True,2,True,True,True,False
+APL-0220,34,Nigeria,Kano,student,420,False,2,False,True,True,1,True,False,False,False
+APL-0221,18,Senegal,Kaolack,student,240,True,5,False,False,True,1,True,False,False,False
+APL-0222,30,Ghana,Ashanti,recent_graduate,470,True,13,False,True,True,1,True,False,False,False
+APL-0223,26,Nigeria,Kano,employed,440,True,32,False,True,True,3,True,False,False,False
+APL-0224,21,Liberia,Nimba,employed,230,True,20,False,True,True,1,True,False,False,False
+APL-0225,31,Nigeria,Lagos,recent_graduate,480,False,5,False,True,True,2,True,False,False,False
+APL-0226,19,Ghana,Central,recent_graduate,480,False,22,False,True,True,3,True,False,False,False
+APL-0227,26,Ghana,Eastern,recent_graduate,430,False,36,False,True,True,2,True,False,False,False
+APL-0228,17,Senegal,Dakar,employed,180,True,0,False,True,False,3,True,False,False,False
+APL-0229,25,Nigeria,Lagos,employed,490,True,5,False,True,True,1,True,False,False,False
+APL-0230,19,Senegal,Dakar,student,80,True,4,False,True,True,0,True,False,False,False
+APL-0231,30,Sierra Leone,Bo,employed,380,True,24,True,True,True,1,True,False,False,False
+APL-0232,21,Nigeria,Kaduna,unemployed,510,True,33,False,True,True,1,True,False,False,False
+APL-0233,31,Sierra Leone,Bo,employed,130,False,8,False,True,True,3,True,False,False,False
+APL-0234,19,Nigeria,Abuja,student,430,False,18,False,True,True,2,True,False,False,False
+APL-0235,29,Ghana,Eastern,recent_graduate,490,True,15,False,True,True,1,True,False,False,False
+APL-0236,27,Gambia,Kanifing,employed,320,False,36,False,True,True,1,False,False,False,False
+APL-0237,17,Nigeria,Kano,recent_graduate,210,True,3,False,True,True,2,True,False,False,False
+APL-0238,34,Ghana,Ashanti,recent_graduate,250,True,5,False,True,True,1,True,False,False,False
+APL-0239,19,Senegal,Saint-Louis,employed,520,True,15,True,True,True,1,True,False,False,False
+APL-0240,22,Nigeria,Lagos,unemployed,80,False,0,False,False,True,2,True,False,False,False
+APL-0241,25,Nigeria,Kaduna,student,150,False,1,False,True,True,1,True,False,False,False
+APL-0242,33,Senegal,Saint-Louis,recent_graduate,110,True,36,False,True,True,3,True,False,False,False
+APL-0243,17,Nigeria,Lagos,unemployed,80,True,30,False,True,True,3,True,False,False,False
+APL-0244,30,Sierra Leone,Bo,unemployed,280,True,20,False,True,True,1,True,False,True,True
+APL-0245,18,Nigeria,Oyo,unemployed,120,False,18,False,True,True,1,True,False,False,False
+APL-0246,24,Nigeria,Oyo,unemployed,310,False,31,False,True,True,1,True,False,False,False
+APL-0247,17,Nigeria,Abuja,employed,420,True,0,False,True,True,2,True,False,False,False
+APL-0248,24,Nigeria,Oyo,recent_graduate,390,False,9,False,True,False,3,True,False,False,False
+APL-0249,19,Senegal,Dakar,recent_graduate,400,True,25,True,True,True,3,True,False,False,False
+APL-0250,29,Nigeria,Kaduna,recent_graduate,550,True,28,False,True,True,2,True,False,False,False
+APL-0251,31,Nigeria,Kano,student,340,True,22,False,True,True,1,True,False,False,False
+APL-0252,18,Nigeria,Abuja,unemployed,280,True,15,False,True,True,1,True,True,True,False
+APL-0253,31,Nigeria,Rivers,employed,550,True,6,False,True,True,0,True,False,False,False
+APL-0254,29,Gambia,Brikama,student,510,False,5,False,True,True,0,True,False,False,False
+APL-0255,21,Liberia,Montserrado,recent_graduate,590,True,2,False,True,False,1,True,False,False,False
+APL-0256,30,Ghana,Ashanti,recent_graduate,300,True,11,False,True,True,1,True,False,True,True
+APL-0257,34,Senegal,Kaolack,recent_graduate,110,True,24,False,True,True,1,True,False,False,False
+APL-0258,29,Sierra Leone,Kenema,unemployed,380,True,31,False,True,True,1,True,False,False,False
+APL-0259,25,Ghana,Greater Accra,student,590,False,33,False,True,True,0,True,False,False,False
+APL-0260,18,Nigeria,Abuja,recent_graduate,440,False,24,False,True,True,0,True,False,False,False
+APL-0261,17,Sierra Leone,Kenema,unemployed,440,True,36,False,True,True,3,True,False,False,False
+APL-0262,18,Nigeria,Abuja,student,460,True,33,False,True,True,2,True,False,False,False
+APL-0263,27,Nigeria,Lagos,unemployed,90,True,9,False,True,True,3,True,True,True,False
+APL-0264,20,Gambia,Brikama,recent_graduate,270,True,10,False,True,True,1,True,False,True,True
+APL-0265,28,Senegal,Thiès,recent_graduate,500,False,11,False,True,True,0,True,False,False,False
+APL-0266,18,Senegal,Thiès,recent_graduate,460,True,14,False,True,True,1,True,False,False,False
+APL-0267,19,Nigeria,Kaduna,recent_graduate,500,False,21,False,True,True,0,True,False,False,False
+APL-0268,29,Nigeria,Oyo,student,540,True,10,False,True,True,1,True,False,False,False
+APL-0269,24,Ghana,Ashanti,employed,360,True,2,False,True,False,0,True,False,False,False
+APL-0270,34,Nigeria,Lagos,unemployed,290,False,30,False,True,True,1,True,False,False,False
+APL-0271,23,Nigeria,Oyo,recent_graduate,520,True,34,False,True,True,0,True,False,False,False
+APL-0272,28,Sierra Leone,Western Area,student,350,True,30,False,True,True,1,True,False,True,True
+APL-0273,29,Liberia,Grand Bassa,recent_graduate,390,False,16,True,True,True,2,True,False,False,False
+APL-0274,31,Ghana,Eastern,student,220,False,36,True,True,True,0,True,False,False,False
+APL-0275,24,Ghana,Greater Accra,employed,320,False,26,False,True,False,1,True,False,False,False
+APL-0276,18,Nigeria,Rivers,recent_graduate,440,False,36,False,True,True,2,True,False,False,False
+APL-0277,23,Gambia,Kanifing,employed,100,True,27,False,True,True,1,True,False,False,False
+APL-0278,19,Senegal,Kaolack,unemployed,430,True,20,False,True,False,0,True,False,False,False
+APL-0279,20,Ghana,Central,unemployed,170,True,6,False,True,True,1,True,False,True,True
+APL-0280,29,Nigeria,Kaduna,recent_graduate,390,False,30,True,True,True,1,True,False,False,False
+APL-0281,27,Nigeria,Kaduna,employed,230,True,30,False,True,True,2,True,False,False,False
+APL-0282,20,Nigeria,Abuja,recent_graduate,160,True,28,False,True,True,1,True,True,True,False
+APL-0283,30,Ghana,Central,employed,560,True,23,False,True,True,1,True,False,False,False
+APL-0284,17,Nigeria,Abuja,employed,200,False,12,False,True,True,3,True,False,False,False
+APL-0285,33,Nigeria,Oyo,employed,480,False,1,False,True,True,3,True,False,False,False
+APL-0286,25,Ghana,Greater Accra,recent_graduate,260,True,3,False,True,False,2,True,False,False,False
+APL-0287,30,Senegal,Dakar,student,570,False,0,False,True,True,2,True,False,False,False
+APL-0288,25,Senegal,Kaolack,employed,320,False,29,False,True,True,2,True,False,False,False
+APL-0289,28,Nigeria,Rivers,recent_graduate,490,False,18,False,True,True,3,True,False,False,False
+APL-0290,26,Liberia,Nimba,student,170,True,15,False,True,True,1,True,False,True,True
+APL-0291,32,Senegal,Saint-Louis,unemployed,240,False,25,False,True,True,1,True,False,False,False
+APL-0292,34,Senegal,Kaolack,student,500,True,19,False,True,True,1,True,False,False,False
+APL-0293,34,Nigeria,Abuja,student,510,False,5,False,True,True,1,True,False,False,False
+APL-0294,31,Nigeria,Lagos,recent_graduate,380,True,4,False,True,True,2,True,False,False,False
+APL-0295,21,Nigeria,Abuja,employed,200,True,36,False,False,True,2,True,False,False,False
+APL-0296,22,Nigeria,Kano,recent_graduate,480,True,28,False,True,True,2,True,False,False,False
+APL-0297,30,Sierra Leone,Makeni,student,330,True,30,False,True,True,1,True,False,True,True
+APL-0298,23,Nigeria,Lagos,employed,510,True,15,False,True,True,0,True,False,False,False
+APL-0299,18,Nigeria,Kano,student,260,True,33,False,True,True,3,True,True,True,False
+APL-0300,23,Liberia,Nimba,recent_graduate,590,True,14,False,False,True,0,True,False,False,False
