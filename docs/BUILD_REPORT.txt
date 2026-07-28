@@ -1,0 +1,333 @@
+RuleTwin final audited build report
+Generated: 2026-07-26
+
+
+> ruletwin@1.1.0 check
+> npm run lint && npm run format:check && npm test && npm run test:sdk && npm run benchmark
+
+
+> ruletwin@1.1.0 lint
+> node scripts/lint.js
+
+Lint passed for 47 JavaScript/JSON files.
+
+> ruletwin@1.1.0 format:check
+> node scripts/format-check.js
+
+Formatting checks passed.
+
+> ruletwin@1.1.0 test
+> NODE_ENV=test node --test --test-concurrency=1 tests/*.test.js
+
+TAP version 13
+# (node:7707) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# {"timestamp":"2026-07-26T10:37:04.838Z","level":"info","event":"http.request.completed","correlationId":"req_1ace2902d5eb4242a4f6","method":"POST","path":"/api/session","status":201,"durationMs":2,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:04.855Z","level":"info","event":"http.request.completed","correlationId":"req_95b1ec856248426ca580","method":"GET","path":"/api/bootstrap","status":200,"durationMs":11,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:04.859Z","level":"info","event":"http.request.completed","correlationId":"req_2093f1de72024e73a57b","method":"GET","path":"/api/health","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# Subtest: health and bootstrap expose exact golden benchmark
+ok 1 - health and bootstrap expose exact golden benchmark
+  ---
+  duration_ms: 40.723414
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:04.863Z","level":"info","event":"http.request.completed","correlationId":"req_7badb386b8e24be8a2c8","method":"GET","path":"/api/bootstrap","status":401,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:04.863Z","level":"warn","event":"http.request.rejected","correlationId":"req_7badb386b8e24be8a2c8","status":401,"code":"INVALID_TOKEN","message":"Authentication token is invalid."}
+# Subtest: bootstrap requires a valid session token
+ok 2 - bootstrap requires a valid session token
+  ---
+  duration_ms: 5.104048
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:04.868Z","level":"warn","event":"http.request.rejected","correlationId":"req_a3b46933e1064dc78182","status":401,"code":"INVALID_TOKEN","message":"Authentication token is invalid."}
+# {"timestamp":"2026-07-26T10:37:04.869Z","level":"info","event":"http.request.completed","correlationId":"req_a3b46933e1064dc78182","method":"POST","path":"/api/simulations","status":401,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:04.871Z","level":"warn","event":"http.request.rejected","correlationId":"req_8c4582fffcf8486da797","status":401,"code":"INVALID_TOKEN","message":"Authentication token is invalid."}
+# {"timestamp":"2026-07-26T10:37:04.871Z","level":"info","event":"http.request.completed","correlationId":"req_8c4582fffcf8486da797","method":"GET","path":"/api/audit","status":401,"durationMs":0,"ip":"127.0.0.1"}
+# Subtest: protected routes reject missing or invalid session tokens
+ok 3 - protected routes reject missing or invalid session tokens
+  ---
+  duration_ms: 5.934448
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:04.874Z","level":"warn","event":"http.request.rejected","correlationId":"req_3ceabd272cf64ebe9fe6","status":400,"code":"INVALID_JSON","message":"Request body must contain valid JSON."}
+# {"timestamp":"2026-07-26T10:37:04.875Z","level":"info","event":"http.request.completed","correlationId":"req_3ceabd272cf64ebe9fe6","method":"POST","path":"/api/compile","status":400,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:04.877Z","level":"warn","event":"http.request.rejected","correlationId":"req_5c67373c79f14b729684","status":422,"code":"INVALID_FIELD_LENGTH","message":"request.idempotencyKey has an invalid length."}
+# {"timestamp":"2026-07-26T10:37:04.877Z","level":"info","event":"http.request.completed","correlationId":"req_5c67373c79f14b729684","method":"POST","path":"/api/simulations","status":422,"durationMs":1,"ip":"127.0.0.1"}
+# Subtest: malformed JSON and invalid applicant inputs return useful client errors
+ok 4 - malformed JSON and invalid applicant inputs return useful client errors
+  ---
+  duration_ms: 5.333939
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:04.888Z","level":"info","event":"http.request.completed","correlationId":"req_75a60be2e390410ba87b","method":"POST","path":"/api/datasets","status":200,"durationMs":8,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:04.891Z","level":"warn","event":"http.request.rejected","correlationId":"req_e8830282b0884ea5823c","status":415,"code":"UNSUPPORTED_MEDIA_TYPE","message":"Dataset uploads require Content-Type: text/csv."}
+# {"timestamp":"2026-07-26T10:37:04.891Z","level":"info","event":"http.request.completed","correlationId":"req_e8830282b0884ea5823c","method":"POST","path":"/api/datasets","status":415,"durationMs":0,"ip":"127.0.0.1"}
+# Subtest: CSV upload validates, snapshots, and deduplicates the seeded dataset
+ok 5 - CSV upload validates, snapshots, and deduplicates the seeded dataset
+  ---
+  duration_ms: 14.112097
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:04.901Z","level":"info","event":"http.request.completed","correlationId":"req_49e0268a9b214921b075","method":"POST","path":"/api/simulations","status":202,"durationMs":8,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.365Z","level":"info","event":"http.request.completed","correlationId":"req_ed47c5a5483b4d7cad8f","method":"GET","path":"/api/simulations/run_f53f94d179b74efaba85","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# Subtest: live queued simulation recovers a real transient fault with exact results
+ok 6 - live queued simulation recovers a real transient fault with exact results
+  ---
+  duration_ms: 474.462116
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:05.374Z","level":"info","event":"http.request.completed","correlationId":"req_727d6880b53d415fb228","method":"POST","path":"/api/simulations","status":202,"durationMs":5,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.405Z","level":"warn","event":"websocket.upgrade.rejected","error":{"name":"HttpError","message":"Authentication token is invalid.","stack":"HttpError: Authentication token is invalid.\\n    at invariant (file:///mnt/data/_ruletwin_audit_work/RuleTwin_Audited/src/errors.js:12:25)\\n    at verifyPayload (file:///mnt/data/_ruletwin_audit_work/RuleTwin_Audited/src/auth.js:14:3)\\n    at RealtimeHub.verifyRealtimeToken [as authorize] (file:///mnt/data/_ruletwin_audit_work/RuleTwin_Audited/src/auth.js:70:19)\\n    at RealtimeHub.upgrade (file:///mnt/data/_ruletwin_audit_work/RuleTwin_Audited/src/websocket.js:90:12)\\n    at Server.<anonymous> (file:///mnt/data/_ruletwin_audit_work/RuleTwin_Audited/src/server.js:45:55)\\n    at Server.emit (node:events:518:28)\\n    at onParserExecuteCommon (node:_http_server:950:14)\\n    at onParserExecute (node:_http_server:852:3)"}}
+# {"timestamp":"2026-07-26T10:37:05.434Z","level":"info","event":"http.request.completed","correlationId":"req_2046a7438a0d4308ada3","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.489Z","level":"info","event":"http.request.completed","correlationId":"req_308b8415b161443baa97","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.536Z","level":"info","event":"http.request.completed","correlationId":"req_8cf89ebbc3a94ad0a065","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.584Z","level":"info","event":"http.request.completed","correlationId":"req_b6d32f61b75849a59e55","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.643Z","level":"info","event":"http.request.completed","correlationId":"req_33033e694cad4ffc837b","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.683Z","level":"info","event":"http.request.completed","correlationId":"req_6bbdb90a5df540cb910f","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.721Z","level":"info","event":"http.request.completed","correlationId":"req_a2b6f562d8c045e08f84","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.761Z","level":"info","event":"http.request.completed","correlationId":"req_13c6518077b7480ab35f","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.803Z","level":"info","event":"http.request.completed","correlationId":"req_632611820a9c4d6091bc","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.842Z","level":"info","event":"http.request.completed","correlationId":"req_5a07d528fbd84f3dbdb1","method":"GET","path":"/api/simulations/run_aed09773cb9a47f0b92f","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# Subtest: WebSocket access requires a valid run-scoped token
+ok 7 - WebSocket access requires a valid run-scoped token
+  ---
+  duration_ms: 476.614174
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:05.850Z","level":"info","event":"http.request.completed","correlationId":"req_98c4427b2f9b4befbe8b","method":"POST","path":"/api/simulations","status":202,"durationMs":5,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.864Z","level":"info","event":"http.request.completed","correlationId":"req_f56c2dc892a04539a971","method":"POST","path":"/api/simulations","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.895Z","level":"warn","event":"http.request.rejected","correlationId":"req_d84d7a58a7824e35aacb","status":409,"code":"IDEMPOTENCY_KEY_CONFLICT","message":"This idempotency key was already used with different simulation parameters."}
+# {"timestamp":"2026-07-26T10:37:05.896Z","level":"info","event":"http.request.completed","correlationId":"req_d84d7a58a7824e35aacb","method":"POST","path":"/api/simulations","status":409,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.920Z","level":"info","event":"http.request.completed","correlationId":"req_d67e6c74ca9d47bfb754","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:05.976Z","level":"info","event":"http.request.completed","correlationId":"req_159c17d9af09498bb1de","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.017Z","level":"info","event":"http.request.completed","correlationId":"req_2dfc8779ac9e4967b1a2","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.065Z","level":"info","event":"http.request.completed","correlationId":"req_6790cbc98bc24e9988df","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.107Z","level":"info","event":"http.request.completed","correlationId":"req_5d5b1252381b493db6cb","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.146Z","level":"info","event":"http.request.completed","correlationId":"req_e9002e3c700d419785b4","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.190Z","level":"info","event":"http.request.completed","correlationId":"req_1d4392ff7cb24386af29","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.235Z","level":"info","event":"http.request.completed","correlationId":"req_a5dfa6b5c1b840b288fb","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.278Z","level":"info","event":"http.request.completed","correlationId":"req_5cf6400ac53b4ee381aa","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.315Z","level":"info","event":"http.request.completed","correlationId":"req_0994994a5cef42838d3d","method":"GET","path":"/api/simulations/run_0be089b68446444f9e01","status":200,"durationMs":0,"ip":"127.0.0.1"}
+# Subtest: simulation idempotency returns the original run and rejects conflicting reuse
+ok 8 - simulation idempotency returns the original run and rejects conflicting reuse
+  ---
+  duration_ms: 473.032589
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:06.318Z","level":"warn","event":"http.request.rejected","correlationId":"req_97fb96eee6064d67b1d9","status":409,"code":"POLICY_HASH_CONFLICT","message":"Policy changed after validation. Compile again before publishing."}
+# {"timestamp":"2026-07-26T10:37:06.318Z","level":"info","event":"http.request.completed","correlationId":"req_97fb96eee6064d67b1d9","method":"POST","path":"/api/publish","status":409,"durationMs":1,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.321Z","level":"info","event":"http.request.completed","correlationId":"req_123d19ab813840ab928e","method":"POST","path":"/api/publish","status":200,"durationMs":2,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.323Z","level":"warn","event":"http.request.rejected","correlationId":"req_75702f76e2f848ea93e2","status":403,"code":"PUBLISHED_VERSION_IMMUTABLE","message":"Published versions cannot be edited. Create a new draft."}
+# {"timestamp":"2026-07-26T10:37:06.323Z","level":"info","event":"http.request.completed","correlationId":"req_75702f76e2f848ea93e2","method":"POST","path":"/api/published/2-fixed/edit","status":403,"durationMs":1,"ip":"127.0.0.1"}
+# Subtest: publishing requires the current hash and enforces immutability in persistence
+ok 9 - publishing requires the current hash and enforces immutability in persistence
+  ---
+  duration_ms: 8.432276
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:06.326Z","level":"warn","event":"http.request.rejected","correlationId":"req_9b47a1ac6b6d4a04a807","status":401,"code":"INVALID_API_KEY","message":"A valid API key is required."}
+# {"timestamp":"2026-07-26T10:37:06.326Z","level":"info","event":"http.request.completed","correlationId":"req_9b47a1ac6b6d4a04a807","method":"POST","path":"/api/v1/evaluate/west-africa-creator-launch-v2","status":401,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.329Z","level":"info","event":"http.request.completed","correlationId":"req_13ee30119b264f609aeb","method":"POST","path":"/api/v1/evaluate/west-africa-creator-launch-v2","status":200,"durationMs":2,"ip":"127.0.0.1"}
+# Subtest: published API requires an API key and returns an explainable deterministic result
+ok 10 - published API requires an API key and returns an explainable deterministic result
+  ---
+  duration_ms: 4.529347
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:06.332Z","level":"info","event":"http.request.completed","correlationId":"req_abeb4aaa607844d0b363","method":"POST","path":"/api/v1/webhooks/west-africa-creator-launch-v2","status":200,"durationMs":2,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.335Z","level":"info","event":"http.request.completed","correlationId":"req_f07cd342d8e745bcb230","method":"POST","path":"/api/v1/webhooks/west-africa-creator-launch-v2","status":200,"durationMs":2,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.336Z","level":"warn","event":"http.request.rejected","correlationId":"req_e1185a1fcc3349afbe65","status":409,"code":"WEBHOOK_IDEMPOTENCY_CONFLICT","message":"This event ID was already used with a different payload."}
+# {"timestamp":"2026-07-26T10:37:06.337Z","level":"info","event":"http.request.completed","correlationId":"req_e1185a1fcc3349afbe65","method":"POST","path":"/api/v1/webhooks/west-africa-creator-launch-v2","status":409,"durationMs":1,"ip":"127.0.0.1"}
+# Subtest: timestamped HMAC webhook is atomic, idempotent, and payload-aware
+ok 11 - timestamped HMAC webhook is atomic, idempotent, and payload-aware
+  ---
+  duration_ms: 7.844767
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:06.338Z","level":"warn","event":"http.request.rejected","correlationId":"req_3eb73446e5fa4a19a9f9","status":401,"code":"WEBHOOK_TIMESTAMP_EXPIRED","message":"Webhook timestamp is outside the allowed replay window."}
+# {"timestamp":"2026-07-26T10:37:06.338Z","level":"info","event":"http.request.completed","correlationId":"req_3eb73446e5fa4a19a9f9","method":"POST","path":"/api/v1/webhooks/west-africa-creator-launch-v2","status":401,"durationMs":0,"ip":"127.0.0.1"}
+# {"timestamp":"2026-07-26T10:37:06.340Z","level":"warn","event":"http.request.rejected","correlationId":"req_c995b3b74d444ecebcee","status":401,"code":"INVALID_SIGNATURE","message":"Webhook signature is invalid."}
+# {"timestamp":"2026-07-26T10:37:06.340Z","level":"info","event":"http.request.completed","correlationId":"req_c995b3b74d444ecebcee","method":"POST","path":"/api/v1/webhooks/west-africa-creator-launch-v2","status":401,"durationMs":0,"ip":"127.0.0.1"}
+# Subtest: expired and invalid webhook signatures are rejected before evaluation
+ok 12 - expired and invalid webhook signatures are rejected before evaluation
+  ---
+  duration_ms: 3.950901
+  type: 'test'
+  ...
+# {"timestamp":"2026-07-26T10:37:06.342Z","level":"warn","event":"http.request.rejected","correlationId":"req_485f45ac077b4ddbbb74","status":404,"code":"ASSET_NOT_FOUND","message":"Static asset was not found."}
+# {"timestamp":"2026-07-26T10:37:06.342Z","level":"info","event":"http.request.completed","correlationId":"req_485f45ac077b4ddbbb74","method":"GET","path":"/missing-script.js","status":404,"durationMs":0,"ip":"127.0.0.1"}
+# Subtest: missing static assets return 404 rather than the application shell
+ok 13 - missing static assets return 404 rather than the application shell
+  ---
+  duration_ms: 1.931841
+  type: 'test'
+  ...
+# Subtest: CSV parser supports escaped quotes and typed values
+ok 14 - CSV parser supports escaped quotes and typed values
+  ---
+  duration_ms: 1.20242
+  type: 'test'
+  ...
+# Subtest: CSV parser rejects duplicate headers, mismatched rows, and unclosed quotes
+ok 15 - CSV parser rejects duplicate headers, mismatched rows, and unclosed quotes
+  ---
+  duration_ms: 0.448795
+  type: 'test'
+  ...
+# Subtest: dataset validation rejects duplicate applicant identifiers
+ok 16 - dataset validation rejects duplicate applicant identifiers
+  ---
+  duration_ms: 0.502074
+  type: 'test'
+  ...
+# Subtest: applicant validation strips fixture-only and unknown fields from snapshots
+ok 17 - applicant validation strips fixture-only and unknown fields from snapshots
+  ---
+  duration_ms: 0.230361
+  type: 'test'
+  ...
+# (node:7729) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: seed command contract returns the exact demonstration benchmark
+ok 18 - seed command contract returns the exact demonstration benchmark
+  ---
+  duration_ms: 572.406034
+  type: 'test'
+  ...
+# Subtest: draft optimistic concurrency and published immutability are database invariants
+ok 19 - draft optimistic concurrency and published immutability are database invariants
+  ---
+  duration_ms: 11.812883
+  type: 'test'
+  ...
+# Subtest: result inserts are at-least-once safe and detect divergent replay
+ok 20 - result inserts are at-least-once safe and detect divergent replay
+  ---
+  duration_ms: 11.335225
+  type: 'test'
+  ...
+# Subtest: webhook event uniqueness is atomic and payload-aware
+ok 21 - webhook event uniqueness is atomic and payload-aware
+  ---
+  duration_ms: 9.328063
+  type: 'test'
+  ...
+# Subtest: active run counting protects destructive demo resets
+ok 22 - active run counting protects destructive demo resets
+  ---
+  duration_ms: 11.084254
+  type: 'test'
+  ...
+# Subtest: broken policy exposes the two expected geographic scope findings
+ok 23 - broken policy exposes the two expected geographic scope findings
+  ---
+  duration_ms: 2.354937
+  type: 'test'
+  ...
+# Subtest: fixed policy is valid and publishable
+ok 24 - fixed policy is valid and publishable
+  ---
+  duration_ms: 0.396247
+  type: 'test'
+  ...
+# Subtest: golden benchmark remains 15 / 85 / 70
+ok 25 - golden benchmark remains 15 / 85 / 70
+  ---
+  duration_ms: 119.15633
+  type: 'test'
+  ...
+# Subtest: evaluation and trace hashes are deterministic for a fixed execution contract
+ok 26 - evaluation and trace hashes are deterministic for a fixed execution contract
+  ---
+  duration_ms: 0.74296
+  type: 'test'
+  ...
+# Subtest: canonical policy hash ignores presentation-only fixture metadata
+ok 27 - canonical policy hash ignores presentation-only fixture metadata
+  ---
+  duration_ms: 0.322288
+  type: 'test'
+  ...
+# Subtest: compiler rejects unsupported fields, operators, missing reasons, and impossible ranges
+ok 28 - compiler rejects unsupported fields, operators, missing reasons, and impossible ranges
+  ---
+  duration_ms: 0.474673
+  type: 'test'
+  ...
+# Subtest: compiler detects a contradictory path
+ok 29 - compiler detects a contradictory path
+  ---
+  duration_ms: 0.361054
+  type: 'test'
+  ...
+# Subtest: inclusive numeric and OR evidence boundaries are correct
+ok 30 - inclusive numeric and OR evidence boundaries are correct
+  ---
+  duration_ms: 0.603974
+  type: 'test'
+  ...
+# Subtest: rate limiter prunes expired unique-client buckets
+ok 31 - rate limiter prunes expired unique-client buckets
+  ---
+  duration_ms: 0.77662
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3090.696507
+
+> ruletwin@1.1.0 test:sdk
+> node --test packages/policy-node-sdk/index.test.js
+
+TAP version 13
+# Subtest: bundled country/region coverage vectors pass
+ok 1 - bundled country/region coverage vectors pass
+  ---
+  duration_ms: 1.036675
+  type: 'test'
+  ...
+# Subtest: execution returns deterministic output and a human explanation
+ok 2 - execution returns deterministic output and a human explanation
+  ---
+  duration_ms: 0.681659
+  type: 'test'
+  ...
+# Subtest: invalid configuration is rejected before evaluation
+ok 3 - invalid configuration is rejected before evaluation
+  ---
+  duration_ms: 0.159486
+  type: 'test'
+  ...
+# Subtest: unsafe or incomplete manifests are rejected
+ok 4 - unsafe or incomplete manifests are rejected
+  ---
+  duration_ms: 0.311121
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45.32646
+
+> ruletwin@1.1.0 benchmark
+> node scripts/benchmark.js
+
+{
+  "rows": 300,
+  "brokenEligible": 15,
+  "fixedEligible": 85,
+  "decisionFlips": 70
+}
+
+found 0 vulnerabilities
