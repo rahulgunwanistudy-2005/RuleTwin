@@ -1,0 +1,32 @@
+{
+  "rules": [
+    {
+      "resource": "*",
+      "action": "read",
+      "where": {
+        "organization_id": "$AUTH.organization_id"
+      }
+    },
+    {
+      "resource": "policy_versions",
+      "action": "update",
+      "where": {
+        "organization_id": "$AUTH.organization_id",
+        "status": {
+          "neq": "published"
+        }
+      },
+      "roles": [
+        "owner",
+        "reviewer"
+      ]
+    },
+    {
+      "resource": "policy_versions",
+      "action": "publish",
+      "roles": [
+        "owner"
+      ]
+    }
+  ]
+}

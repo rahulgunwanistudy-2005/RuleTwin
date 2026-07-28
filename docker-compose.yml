@@ -1,0 +1,28 @@
+services:
+  ruletwin:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      DATABASE_PATH: /data/ruletwin.db
+      PUBLIC_DEMO_MODE: "true"
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?Set WEBHOOK_SECRET in .env}
+      PUBLISHED_API_KEY: ${PUBLISHED_API_KEY:?Set PUBLISHED_API_KEY in .env}
+      SIMULATION_EMBEDDED_WORKER: "true"
+      DEMO_FAULT_INJECTION: "true"
+    volumes:
+      - ruletwin-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  ruletwin-data:

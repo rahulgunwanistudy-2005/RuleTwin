@@ -1,0 +1,48 @@
+{
+  "table": "policy_versions",
+  "primary_key": "id",
+  "fields": {
+    "id": {
+      "type": "uuid",
+      "required": true
+    },
+    "organization_id": {
+      "type": "uuid",
+      "required": true,
+      "index": true
+    },
+    "program_id": {
+      "type": "uuid",
+      "required": true,
+      "index": true
+    },
+    "version": {
+      "type": "string",
+      "required": true
+    },
+    "status": {
+      "type": "string",
+      "required": true
+    },
+    "content_hash": {
+      "type": "string",
+      "required": true
+    },
+    "policy_json": {
+      "type": "json",
+      "required": true
+    },
+    "revision": {
+      "type": "integer",
+      "default": 1
+    }
+  },
+  "constraints": [
+    {
+      "unique": [
+        "program_id",
+        "version"
+      ]
+    }
+  ]
+}

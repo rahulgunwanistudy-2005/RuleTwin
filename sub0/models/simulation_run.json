@@ -1,0 +1,47 @@
+{
+  "table": "simulation_runs",
+  "primary_key": "id",
+  "fields": {
+    "id": {
+      "type": "uuid",
+      "required": true
+    },
+    "organization_id": {
+      "type": "uuid",
+      "required": true,
+      "index": true
+    },
+    "idempotency_key": {
+      "type": "string",
+      "required": true
+    },
+    "policy_version_id": {
+      "type": "uuid",
+      "required": true
+    },
+    "status": {
+      "type": "string",
+      "required": true
+    },
+    "total_rows": {
+      "type": "integer",
+      "required": true
+    },
+    "processed_rows": {
+      "type": "integer",
+      "default": 0
+    },
+    "realtime_uid": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "constraints": [
+    {
+      "unique": [
+        "organization_id",
+        "idempotency_key"
+      ]
+    }
+  ]
+}
