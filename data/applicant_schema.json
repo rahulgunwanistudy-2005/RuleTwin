@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "required": [
+    "applicant_id",
+    "age",
+    "country",
+    "region",
+    "status",
+    "monthly_household_income_usd",
+    "has_portfolio",
+    "experience_months",
+    "prior_program_winner",
+    "identity_verified",
+    "application_complete",
+    "recommendation_count",
+    "consent_to_processing"
+  ],
+  "properties": {
+    "applicant_id": {
+      "type": "string"
+    },
+    "age": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 120
+    },
+    "country": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "monthly_household_income_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "has_portfolio": {
+      "type": "boolean"
+    },
+    "experience_months": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prior_program_winner": {
+      "type": "boolean"
+    },
+    "identity_verified": {
+      "type": "boolean"
+    },
+    "application_complete": {
+      "type": "boolean"
+    },
+    "recommendation_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "consent_to_processing": {
+      "type": "boolean"
+    }
+  }
+}
