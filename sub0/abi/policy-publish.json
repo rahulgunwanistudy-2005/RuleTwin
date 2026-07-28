@@ -1,0 +1,31 @@
+{
+  "id": "policy-publish-01",
+  "resource": "policy-publish",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "payload_validation": [
+        { "field": { "policy_version_id": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "expected_hash": { "type": "STRING" } }, "min_length": 1, "max_length": 128 }
+      ],
+      "sql_query": {
+        "query": "UPDATE policy_versions SET status = 'published', published_at = $1, published_by = $2, updated_at = $1 WHERE id = $3 AND organization_id = $4 AND status <> 'published' AND content_hash = $5 AND $6 = 'owner' RETURNING id, version, status, content_hash, published_at",
+        "parameters": [
+          "$DATETIME",
+          "$PROTECTED.id",
+          "$PAYLOAD.policy_version_id",
+          "$PROTECTED.org",
+          "$PAYLOAD.expected_hash",
+          "$PROTECTED.role"
+        ]
+      },
+      "returnables": ["id", "version", "status", "content_hash", "published_at"]
+    }
+  ],
+  "returnables": ["self_"]
+}

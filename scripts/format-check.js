@@ -34,6 +34,10 @@ function isAllowedLongLine(relative, line) {
     relative.endsWith('applicants.csv') ||
     relative.endsWith('webhook_events.jsonl') ||
     relative === 'package-lock.json' ||
+    // Sub0 backend-definition files carry single-line SQL queries and policy descriptions that
+    // cannot be wrapped inside a JSON string literal.
+    relative.startsWith('sub0/abi/') ||
+    relative.startsWith('sub0/policies/') ||
     /^\s*https?:\/\//.test(line)
   );
 }

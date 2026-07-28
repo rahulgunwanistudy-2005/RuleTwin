@@ -1,0 +1,33 @@
+{
+  "id": "policy-save-draft-01",
+  "resource": "policy-save-draft",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "payload_validation": [
+        { "field": { "policy_version_id": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "content_hash": { "type": "STRING" } }, "min_length": 1, "max_length": 128 },
+        { "field": { "policy_json": { "type": "STRING" } }, "min_length": 1, "max_length": 200000 },
+        { "field": { "expected_revision": { "type": "NUMBER" } } }
+      ],
+      "sql_query": {
+        "query": "UPDATE policy_versions SET policy_json = $1, content_hash = $2, revision = revision + 1, status = 'valid', updated_at = $3 WHERE id = $4 AND organization_id = $5 AND status <> 'published' AND revision = $6 RETURNING id, version, status, revision, content_hash",
+        "parameters": [
+          "$PAYLOAD.policy_json",
+          "$PAYLOAD.content_hash",
+          "$DATETIME",
+          "$PAYLOAD.policy_version_id",
+          "$PROTECTED.org",
+          "$PAYLOAD.expected_revision"
+        ]
+      },
+      "returnables": ["id", "version", "status", "revision", "content_hash"]
+    }
+  ],
+  "returnables": ["self_"]
+}

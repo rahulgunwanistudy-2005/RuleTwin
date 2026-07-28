@@ -1,0 +1,54 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "actor_id": {
+    "type": "String",
+    "max_length": 128,
+    "optional": true
+  },
+  "actor_role": {
+    "type": "String",
+    "max_length": 32,
+    "optional": true
+  },
+  "action": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "resource_type": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true
+  },
+  "resource_id": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "correlation_id": {
+    "type": "String",
+    "max_length": 128,
+    "optional": true
+  },
+  "metadata_json": {
+    "type": "String",
+    "max_length": 8000,
+    "optional": true
+  },
+  "created_at": {
+    "type": "DateTime"
+  }
+}

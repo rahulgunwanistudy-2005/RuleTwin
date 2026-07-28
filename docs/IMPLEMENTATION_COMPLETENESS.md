@@ -28,7 +28,9 @@ The complete original product vision is still not 100% delivered. The table belo
 | Reference-set governance | Partial | Trace pins a snapshot identifier; full CRUD/version lifecycle is not implemented |
 | Object storage | Not implemented locally | CSV rows are stored in SQLite for a bounded demo; target deployment should use supported storage |
 | Policy Node SDK | Implemented locally | Typed manifest, configuration validation, deterministic harness, explanations, vectors |
-| Sub0 backend | **Needs human/account integration** | `sub0/` is a reviewed logical contract, not verified importable Sub0 syntax or a deployed backend |
+| Sub0 backend definition | Implemented locally | `sub0/`: 13 models, 22 ABIs, access-control matrix, unique-index migration in real documented Sub0 syntax; validated by `npm run sub0:validate` |
+| Sub0 Node integration | Implemented locally | `src/backend/`: Sub0 client/adapter/error-mapping + `BACKEND_MODE` factory (fail-closed, no SQLite fallback); tested by `npm run test:sub0` |
+| Deployed Sub0 backend + live benchmark | **Implementation complete locally; live Sub0 verification pending** | Needs a Sub0 account/project. `sub0:health/bootstrap/verify` fail closed until then. See `docs/SUB0_INTEGRATION_REPORT.md` |
 | LingoQL hosting | **Needs human/account integration** | `lingoql/` documents the target topology; no account URL or deployment evidence exists |
 | Live public URL | **Needs human/account integration** | Must be created after Sub0/LingoQL deployment |
 

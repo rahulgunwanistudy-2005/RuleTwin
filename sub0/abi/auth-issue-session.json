@@ -1,0 +1,48 @@
+{
+  "id": "auth-issue-session-01",
+  "resource": "auth-issue-session",
+  "rate_limit": {
+    "limit": 10,
+    "identifier": "$HEADER.ip",
+    "expires_after": 60
+  },
+  "tokenize": {
+    "type": "JWT",
+    "algorithm": "HS256",
+    "expiration": 3600,
+    "encryption_key": "$ENV.RULETWIN_JWT_KEY",
+    "custom_claim_fields": ["id", "org", "role", "membership_id"],
+    "property_name": "token"
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "payload_validation": [
+        {
+          "field": { "email": { "type": "EMAIL" } },
+          "min_length": 5,
+          "max_length": 255
+        },
+        {
+          "field": { "password": { "type": "STRING" } },
+          "min_length": 8,
+          "max_length": 255
+        }
+      ],
+      "sql_query": {
+        "query": "SELECT u.id AS id, u.password AS password, m.organization_id AS org, m.role AS role, m.id AS membership_id FROM users u JOIN memberships m ON m.user_id = u.id WHERE u.email = $1 AND m.status = 'active' LIMIT 1",
+        "parameters": ["$PAYLOAD.email"]
+      },
+      "verify_hashables": [
+        {
+          "property": "password",
+          "against": "$PAYLOAD.password",
+          "algorithm": "BCRYPT"
+        }
+      ],
+      "returnables": ["id", "org", "role", "membership_id"]
+    }
+  ],
+  "returnables": ["token", "id", "org", "role"]
+}

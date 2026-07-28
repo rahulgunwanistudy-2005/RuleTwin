@@ -1,0 +1,55 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "provider": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "external_event_id": {
+    "type": "String",
+    "max_length": 256,
+    "indexable": true
+  },
+  "payload_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32
+  },
+  "evaluation_trace_id": {
+    "type": "String",
+    "max_length": 64,
+    "optional": true,
+    "indexable": true,
+    "foreign_key": {
+      "of": "decision_traces",
+      "key": "id"
+    }
+  },
+  "result_hash": {
+    "type": "String",
+    "max_length": 128,
+    "optional": true
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "result_id": {
+    "type": "String",
+    "max_length": 64,
+    "optional": true,
+    "indexable": true,
+    "foreign_key": {
+      "of": "simulation_results",
+      "key": "id"
+    }
+  },
+  "run_id": {
+    "type": "String",
+    "max_length": 64,
+    "optional": true,
+    "indexable": true,
+    "foreign_key": {
+      "of": "simulation_runs",
+      "key": "id"
+    }
+  },
+  "applicant_key": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "evaluation_kind": {
+    "type": "String",
+    "max_length": 32
+  },
+  "steps_json": {
+    "type": "String",
+    "max_length": 100000
+  },
+  "reference_snapshot": {
+    "type": "String",
+    "max_length": 128
+  },
+  "policy_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "input_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "trace_hash": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "evaluated_at": {
+    "type": "DateTime"
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

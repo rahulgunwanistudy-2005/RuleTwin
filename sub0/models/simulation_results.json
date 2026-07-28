@@ -1,0 +1,64 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "run_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "simulation_runs",
+      "key": "id"
+    }
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "applicant_key": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "decision": {
+    "type": "String",
+    "max_length": 32
+  },
+  "eligible": {
+    "type": "Boolean"
+  },
+  "reason_codes_json": {
+    "type": "String",
+    "max_length": 4000
+  },
+  "country": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "input_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "policy_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "trace_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

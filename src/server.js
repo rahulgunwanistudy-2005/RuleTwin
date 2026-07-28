@@ -9,9 +9,10 @@ import {
   requireSession,
   verifyRealtimeToken,
 } from './auth.js';
+import { createBackend } from './backend/index.js';
 import { config } from './config.js';
 import { parseCsv } from './csv.js';
-import { datasetChecksum, DB } from './database.js';
+import { datasetChecksum } from './database.js';
 import { applicants, broken, demoDatasetId, fixed, root, seed } from './demo.js';
 import { HttpError, invariant } from './errors.js';
 import { log } from './logger.js';
@@ -29,17 +30,23 @@ import {
 } from './validation.js';
 import { RealtimeHub } from './websocket.js';
 
-const database = new DB(config.databasePath);
-if (!database.runById(demoOrganizationId, 'seed-broken')) seed(database);
+// The backend factory is authoritative for which store is active. In sub0 mode it never opens
+// SQLite and fails closed without configuration; the Sub0 adapter/client and the sub0:* scripts
+// are the Sub0 integration surface. The demo HTTP data-plane below runs in local-reference mode.
+const backend = createBackend(config);
+const database = backend.database;
+if (backend.mode === 'local-reference' && !database.runById(demoOrganizationId, 'seed-broken')) {
+  seed(database);
+}
 
 const publicRoot = path.join(root, 'public');
 const limiter = new RateLimiter();
 const realtimeHub = new RealtimeHub({
-  getRun: (runId) => database.runByIdAnyOrganization(runId),
+  getRun: (runId) => database?.runByIdAnyOrganization(runId),
   authorize: verifyRealtimeToken,
 });
 const simulation = new SimulationService(database, realtimeHub);
-if (config.embeddedWorker) simulation.kick();
+if (backend.mode === 'local-reference' && config.embeddedWorker) simulation.kick();
 
 const server = http.createServer(handleRequest);
 server.on('upgrade', (request, socket) => realtimeHub.upgrade(request, socket));
@@ -428,29 +435,69 @@ function processWebhook(headers, raw, correlationId, session = undefined) {
   return { ...stored.evaluation, duplicate: stored.duplicate };
 }
 
+function readSub0Verification() {
+  try {
+    const raw = fs.readFileSync(path.join(root, 'docs/sub0-verification.json'), 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function architectureStatus() {
-  const health = database.health();
+  const health = database ? database.health() : { database: false, queuedJobs: 0, runningJobs: 0 };
+  const sub0Configured = Boolean(config.sub0BaseUrl);
+  const verification = readSub0Verification();
+  const sub0Verified = Boolean(verification?.verifiedAt);
   return {
-    mode: config.backendMode,
+    mode: backend.mode,
+    backend: backend.describe(),
+    sub0: {
+      configured: sub0Configured,
+      verified: sub0Verified,
+      // Never expose the token; only a redacted origin.
+      baseUrlHost: sub0Configured ? safeHost(config.sub0BaseUrl) : null,
+      lastVerifiedAt: verification?.verifiedAt || null,
+      demoRunIds: verification?.demoRunIds || null,
+      datasetChecksum: verification?.datasetChecksum || null,
+      policyHashes: verification?.policyHashes || null,
+      benchmark: verification?.benchmark || null,
+    },
     compliance: {
       localReferenceImplemented: true,
-      sub0BackendDeployed: false,
-      lingoqlDeploymentVerified: false,
-      note: 'Sub0 and LingoQL require account-specific deployment before hackathon submission.',
+      sub0BackendDefined: true,
+      sub0BackendDeployed: sub0Verified,
+      lingoqlDeploymentVerified: sub0Verified,
+      note: sub0Verified
+        ? 'Sub0 backend verified against a deployed project.'
+        : 'Sub0 models/ABIs/adapter are implemented; live Sub0 verification pending account deployment.',
     },
     services: [
       { name: 'Visual frontend', status: 'healthy', role: 'Editable policy scope, simulations and traces' },
-      { name: 'Local API adapter', status: health.database ? 'healthy' : 'degraded', role: 'Validated APIs and demo-session controls' },
-      { name: 'Durable SQLite queue', status: 'healthy', role: `${health.queuedJobs} queued · ${health.runningJobs} running` },
+      {
+        name: backend.mode === 'sub0' ? 'Sub0 backend adapter' : 'Local reference adapter',
+        status: backend.mode === 'sub0' ? (sub0Verified ? 'healthy' : 'configured') : health.database ? 'healthy' : 'degraded',
+        role: 'Authoritative persistence via the active backend',
+      },
+      { name: 'Durable job queue', status: 'healthy', role: `${health.queuedJobs} queued · ${health.runningJobs} running` },
       { name: 'Simulation worker', status: config.embeddedWorker ? 'embedded' : 'external', role: 'Idempotent persisted shards and retry recovery' },
       { name: 'Realtime channel', status: 'healthy', role: 'Token-scoped WebSocket progress with polling fallback' },
-      { name: 'Cron reconciler', status: 'available', role: 'Actual stale-job detection via npm run reconcile' },
-      { name: 'Sub0 production backend', status: 'integration-required', role: 'Logical contract supplied; not deployed in this ZIP' },
-      { name: 'LingoQL infrastructure', status: 'integration-required', role: 'Topology handoff supplied; deployment not verifiable without account access' },
+      { name: 'Cron reconciler', status: 'available', role: 'Stale-job detection via npm run reconcile / reconcile-stale-jobs ABI' },
+      {
+        name: 'Sub0 production backend',
+        status: sub0Verified ? 'verified' : sub0Configured ? 'configured' : 'defined',
+        role: '13 models, 22 ABIs, tenant policies, unique-index migration in sub0/',
+      },
+      {
+        name: 'LingoQL infrastructure',
+        status: sub0Verified ? 'verified' : 'integration-required',
+        role: 'Deployment target; verified only after account deployment + benchmark',
+      },
     ],
     invariants: [
       'Deterministic evaluations',
-      'Database-enforced published-version immutability',
+      'Published-version immutability',
       'At-least-once-safe jobs',
       'Timestamped signed idempotent webhooks',
       'Bounded validated inputs',
@@ -587,6 +634,14 @@ function sanitizeCorrelationId(value) {
   return typeof value === 'string' && /^[A-Za-z0-9._:-]{1,80}$/.test(value) ? value : null;
 }
 
+function safeHost(value) {
+  try {
+    return new URL(value).host;
+  } catch {
+    return null;
+  }
+}
+
 function sanitizeFileName(value) {
   if (typeof value !== 'string') return null;
   const name = value.replace(/[\r\n\\/]/g, '_').slice(0, 120).trim();
@@ -615,10 +670,20 @@ function publicPolicyRecord(record) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (backend.mode === 'sub0') {
+    // Fail closed: the Sub0 backend definition + adapter are ready, but the demo HTTP data-plane
+    // routes below are the local-reference path. Serving them live requires the deployed Sub0
+    // project (run sub0:bootstrap / sub0:verify). We refuse to serve SQLite labelled as Sub0.
+    log('error', 'server.sub0_runtime_pending', {
+      message:
+        'BACKEND_MODE=sub0: use npm run sub0:validate / sub0:health / sub0:bootstrap / sub0:verify against a deployed project. The demo HTTP server runs only in local-reference mode.',
+    });
+    process.exit(1);
+  }
   server.listen(config.port, '0.0.0.0', () => {
     log('info', 'server.started', {
       url: `http://localhost:${config.port}`,
-      mode: config.backendMode,
+      mode: backend.mode,
       publicDemoMode: config.publicDemoMode,
       embeddedWorker: config.embeddedWorker,
     });
@@ -628,7 +693,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 function shutdown(signal) {
   log('info', 'server.shutdown', { signal });
   realtimeHub.close();
-  server.close(() => database.close());
+  server.close(() => backend.close());
 }
 process.once('SIGINT', () => shutdown('SIGINT'));
 process.once('SIGTERM', () => shutdown('SIGTERM'));

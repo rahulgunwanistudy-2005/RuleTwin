@@ -1,0 +1,65 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "published_endpoint_id": {
+    "type": "String",
+    "max_length": 64,
+    "optional": true,
+    "indexable": true,
+    "foreign_key": {
+      "of": "published_endpoints",
+      "key": "id"
+    }
+  },
+  "key_hash": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "display_prefix": {
+    "type": "String",
+    "max_length": 16
+  },
+  "scopes_json": {
+    "type": "String",
+    "max_length": 1024
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32
+  },
+  "expires_at": {
+    "type": "DateTime",
+    "optional": true
+  },
+  "last_used_at": {
+    "type": "DateTime",
+    "optional": true
+  },
+  "created_by": {
+    "type": "Number",
+    "optional": true,
+    "foreign_key": {
+      "of": "_user",
+      "key": "id"
+    }
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

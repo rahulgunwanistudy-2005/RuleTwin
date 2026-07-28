@@ -1,0 +1,21 @@
+{
+  "id": "organization-ensure-01",
+  "resource": "organization-ensure",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "INSERT INTO organizations (id, name, slug, status, created_at, updated_at) VALUES ($1, $2, $3, 'active', $4, $4) ON CONFLICT (id) DO UPDATE SET name = organizations.name RETURNING id, slug, status, (xmax = 0) AS created",
+        "parameters": ["$PAYLOAD.id", "$PAYLOAD.name", "$PAYLOAD.slug", "$DATETIME"]
+      },
+      "returnables": ["id", "slug", "status", "created"]
+    }
+  ],
+  "returnables": ["self_"]
+}

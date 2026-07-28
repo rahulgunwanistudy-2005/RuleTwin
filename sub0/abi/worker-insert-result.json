@@ -1,0 +1,44 @@
+{
+  "id": "worker-insert-result-01",
+  "resource": "worker-insert-result",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "sql_query": {
+        "query": "INSERT INTO simulation_results (id, run_id, organization_id, applicant_key, decision, eligible, reason_codes_json, country, input_hash, policy_hash, trace_hash, created_at, updated_at) SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $12 WHERE $13 = 'service_worker' ON CONFLICT (run_id, applicant_key) DO NOTHING RETURNING id, trace_hash",
+        "parameters": [
+          "$GENERATOR.UUID",
+          "$PAYLOAD.run_id",
+          "$PROTECTED.org",
+          "$PAYLOAD.applicant_key",
+          "$PAYLOAD.decision",
+          "$PAYLOAD.eligible",
+          "$PAYLOAD.reason_codes_json",
+          "$PAYLOAD.country",
+          "$PAYLOAD.input_hash",
+          "$PAYLOAD.policy_hash",
+          "$PAYLOAD.trace_hash",
+          "$DATETIME",
+          "$PROTECTED.role"
+        ]
+      },
+      "returnables": ["id", "trace_hash"]
+    },
+    {
+      "id": 2,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT applicant_key, trace_hash, (trace_hash = $1) AS trace_matches FROM simulation_results WHERE run_id = $2 AND applicant_key = $3 AND organization_id = $4 LIMIT 1",
+        "parameters": ["$PAYLOAD.trace_hash", "$PAYLOAD.run_id", "$PAYLOAD.applicant_key", "$PROTECTED.org"]
+      },
+      "returnables": ["applicant_key", "trace_hash", "trace_matches"]
+    }
+  ],
+  "returnables": ["self_"]
+}

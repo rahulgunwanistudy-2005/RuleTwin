@@ -20,7 +20,9 @@ The seeded policy targets six West African countries but accidentally applies Ni
 - Typed deterministic policy compiler and static analyzer.
 - Coverage-mismatch, unsupported-field/operator, missing-explanation, impossible-range, and contradiction findings.
 - Safe CSV upload with bounds, type validation, immutable checksums, and duplicate snapshot detection.
-- SQLite-backed policies, datasets, runs, durable jobs, results, webhooks, and audit events.
+- A real **Sub0 backend definition** in `sub0/`: 13 models, 22 ABIs, a tenant/role access-control matrix, and a unique-index migration, all authored in the current documented Sub0 syntax.
+- A **backend-abstraction layer** (`src/backend/`) with a Sub0 HTTP client, Sub0 adapter, error mapping, and a `BACKEND_MODE` factory that fails closed in `sub0` mode and never falls back to SQLite.
+- SQLite-backed policies, datasets, runs, durable jobs, results, webhooks, and audit events (the labelled `local-reference` mode).
 - Four persisted simulation shards with a real controlled transient failure, checkpointed retry, and insert-once results.
 - Authenticated, run-scoped WebSocket progress with polling fallback.
 - Golden version comparison and applicant-level traces.
@@ -30,9 +32,41 @@ The seeded policy targets six West African countries but accidentally applies Ni
 - Structured request logging, correlation IDs, rate limits, security headers, health checks, and a stale-job reconciler.
 - Reusable Policy Node SDK, decision-trace schema, templates, CI, Docker, and 31 automated tests.
 
+## Backend modes
+
+RuleTwin runs against one of two backends, selected by `BACKEND_MODE`:
+
+| Mode | Store | Use |
+|---|---|---|
+| `local-reference` (default) | SQLite | Development and deterministic unit tests |
+| `sub0` | Sub0 (PostgreSQL) via HTTPS ABIs | Production / hackathon backend of record |
+
+In `sub0` mode the app **fails closed** without `SUB0_BASE_URL` and **never** reads or writes SQLite
+for authoritative records. The Sub0 definition lives in `sub0/`; the Node integration is in
+`src/backend/`. Offline validation and the Sub0-specific tests run without any credentials:
+
+```bash
+npm run sub0:validate   # offline: validates sub0/ models, ABIs, indexes, policies
+npm run test:sub0       # Sub0 contract + adapter + backend-mode tests
+```
+
+Against a deployed Sub0 project (see `docs/SUB0_INTEGRATION_REPORT.md` §19):
+
+```bash
+npm run sub0:health     # reachability
+npm run sub0:bootstrap  # idempotent demo workspace
+npm run sub0:verify     # checks hashes/checksum + 15/85/70, writes evidence
+```
+
+Required env var names (values never committed): `BACKEND_MODE`, `SUB0_BASE_URL`,
+`SUB0_SERVICE_TOKEN`, `SUB0_TIMEOUT_MS`, `SUB0_PUBLISHED_SLUG`, `SUB0_DATASET_STORAGE_URL`. Configured
+inside Sub0/LingoQL: `RULETWIN_JWT_KEY`, `RULETWIN_WEBHOOK_SECRET`.
+
 ## What is not claimed as complete
 
-- A deployed Sub0 backend.
+- A **deployed** Sub0 backend and a live Sub0-backed benchmark run (the definition, adapter, and
+  scripts are implemented and tested; deployment needs a Sub0 account — see
+  `docs/SUB0_INTEGRATION_REPORT.md`).
 - A verified LingoQL deployment.
 - A general-purpose arbitrary-node workflow builder.
 - Multi-user cursors/comments, SSO, object-storage integration, threshold-sensitivity analytics, or full reference-set governance.
@@ -101,19 +135,21 @@ The container runs as a non-root user, uses a persistent `/data` volume, has a h
 
 ## Architecture
 
-The local path is:
+The `local-reference` path is:
 
 ```text
 Browser → validated Node API → SQLite durable jobs → worker → WebSocket/polling → deterministic trace
 ```
 
-The required hackathon target is:
+The `sub0` path (definition + adapter implemented; live deploy pending):
 
 ```text
-LingoQL frontend → Sub0 backend/policies/APIs → LingoQL queue workers/realtime/cron/resources
+Browser → Node BFF/compiler → Sub0 ABIs (PostgreSQL) → worker via Sub0 durable state → deterministic trace
 ```
 
-The second path remains an account-dependent integration. See `docs/ARCHITECTURE.md`, `sub0/`, and `lingoql/`.
+Sub0 owns all durable state (models, relationships, tenant policies, idempotency); the deterministic
+policy compiler/evaluator stays in Node by design. See `docs/ARCHITECTURE.md`,
+`docs/SUB0_MIGRATION_PLAN.md`, `docs/SUB0_INTEGRATION_REPORT.md`, `sub0/`, and `lingoql/`.
 
 ## Responsible-use boundary
 

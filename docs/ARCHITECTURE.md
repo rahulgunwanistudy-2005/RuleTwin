@@ -25,22 +25,28 @@ flowchart LR
 
 SQLite and the embedded worker make the project immediately runnable and testable, but they are not a substitute for the required Sub0/LingoQL production path. Node's built-in SQLite API is experimental. The standalone worker polls durable jobs until terminated but cannot broadcast through the API process's in-memory WebSocket hub; clients use polling fallback in that topology.
 
-## Required hackathon target
+## Sub0 target (definition + adapter implemented; live deploy pending)
 
 ```mermaid
 flowchart LR
-  Web[LingoQL static/frontend service] --> Sub0[Sub0 backend: models, validation, relationships, policies and interfaces]
-  Sub0 --> PG[(Provisioned PostgreSQL)]
-  Sub0 --> Queue[(Provisioned queue)]
-  Queue --> Workers[LingoQL background workers]
-  Workers --> PG
-  Workers --> Realtime[LingoQL WebSocket/long-running service]
-  Realtime --> Web
-  Cron[LingoQL cron reconciler] --> PG
-  Uploads[(Supported upload/object storage)] --> Sub0
+  Web[Browser app] --> BFF[Node BFF + deterministic policy compiler]
+  BFF --> Adapter[src/backend Sub0 adapter + client]
+  Adapter --> Sub0[Sub0 ABIs: protected sql_query actionables]
+  Sub0 --> PG[(Sub0 PostgreSQL: 13 models)]
+  Worker[Simulation worker] --> Adapter
+  Adapter -. FOR UPDATE SKIP LOCKED job claim .-> Sub0
+  Realtime[Realtime service] --> Web
+  BFF --> Realtime
+  Cron[reconcile-stale-jobs cron ABI] --> Sub0
+  Uploads[(Sub0 uploads / storage.lingoql.com)] --> Sub0
 ```
 
-The exact deployable configuration must be generated and validated against the current private Sub0/LingoQL environment. The JSON files in `sub0/` and `lingoql/` preserve behavior and invariants; they intentionally do not pretend to be verified platform manifests.
+The Sub0 backend definition (`sub0/`: 13 models, 22 ABIs, `policies/access-control.json`,
+`migrations/001_unique_indexes.sql`) is authored in the current documented Sub0 syntax and validated
+offline by `npm run sub0:validate`. The Node integration (`src/backend/`) is mode-switched: `sub0`
+mode is authoritative and fails closed; `local-reference` (SQLite) is dev/test only. The deterministic
+compiler/evaluator stays in Node. Live deployment against a Sub0 account is the remaining step; see
+`docs/SUB0_MIGRATION_PLAN.md` and `docs/SUB0_INTEGRATION_REPORT.md`.
 
 ## Database migration
 
