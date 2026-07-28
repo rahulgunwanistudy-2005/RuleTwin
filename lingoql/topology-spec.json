@@ -1,0 +1,13 @@
+{
+  "status": "logical-handoff-not-deployable-manifest",
+  "project": "ruletwin",
+  "requiredServices": [
+    { "name": "web", "kind": "static-or-frontend", "source": "public" },
+    { "name": "backend", "kind": "sub0-backend", "source": "sub0" },
+    { "name": "simulation-worker", "kind": "background-worker", "queue": "simulation-shards" },
+    { "name": "realtime", "kind": "websocket-or-long-running-service" },
+    { "name": "reconciler", "kind": "cron", "scheduleIntent": "every five minutes" }
+  ],
+  "requiredResources": ["postgresql", "queue", "upload-or-object-storage"],
+  "warning": "Translate this topology using the current LingoQL interface. Do not upload it as an assumed valid manifest."
+}

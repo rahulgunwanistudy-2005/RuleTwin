@@ -1,0 +1,28 @@
+{
+  "name": "signed_webhook",
+  "method": "POST",
+  "path": "/v1/webhooks/:endpoint",
+  "steps": [
+    {
+      "accessor": "webhook",
+      "action": "verify_hmac",
+      "secret": "$ENV.WEBHOOK_SECRET"
+    },
+    {
+      "accessor": "database",
+      "action": "insert_if_absent",
+      "model": "webhook_event",
+      "unique_by": [
+        "organization_id",
+        "provider",
+        "external_event_id"
+      ]
+    },
+    {
+      "accessor": "http",
+      "action": "call",
+      "service": "policy-worker",
+      "path": "/evaluate"
+    }
+  ]
+}
