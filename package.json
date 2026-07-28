@@ -1,0 +1,24 @@
+{
+  "name": "ruletwin",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "worker": "node services/worker.js",
+    "worker:once": "WORKER_ONCE=true node services/worker.js",
+    "seed": "node scripts/seed.js",
+    "reconcile": "node scripts/reconcile.js",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 tests/*.test.js",
+    "test:sdk": "node --test packages/policy-node-sdk/index.test.js",
+    "benchmark": "node scripts/benchmark.js",
+    "lint": "node scripts/lint.js",
+    "format:check": "node scripts/format-check.js",
+    "check": "npm run lint && npm run format:check && npm test && npm run test:sdk && npm run benchmark",
+    "migrate:down": "node scripts/migrate-down.js"
+  },
+  "license": "MIT"
+}
