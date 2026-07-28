@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruletwin.local/schemas/decision-trace-v1.json",
+  "title": "RuleTwin Decision Trace",
+  "description": "Portable, deterministic evidence for one policy evaluation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "eligible",
+    "reasons",
+    "primaryReason",
+    "policyVersion",
+    "policyHash",
+    "applicantId",
+    "inputHash",
+    "referenceSnapshot",
+    "evaluatedAt",
+    "trace",
+    "traceHash"
+  ],
+  "properties": {
+    "decision": { "enum": ["eligible", "ineligible", "manual_review"] },
+    "eligible": { "type": "boolean" },
+    "reasons": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
+    "primaryReason": { "type": "string", "minLength": 1 },
+    "policyVersion": { "type": "string", "minLength": 1 },
+    "policyHash": { "$ref": "#/$defs/hash" },
+    "applicantId": { "type": "string", "minLength": 1 },
+    "inputHash": { "$ref": "#/$defs/hash" },
+    "referenceSnapshot": { "type": "string", "minLength": 1 },
+    "evaluatedAt": { "type": "string", "format": "date-time" },
+    "trace": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "path"],
+        "properties": {
+          "type": { "type": "string" },
+          "path": { "type": "string" },
+          "field": { "type": "string" },
+          "operator": { "type": "string" },
+          "actual": {},
+          "expected": {},
+          "pass": { "type": "boolean" },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "traceHash": { "$ref": "#/$defs/hash" }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}
