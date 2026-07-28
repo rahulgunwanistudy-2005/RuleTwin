@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "west-africa-creator-launch",
+  "version": "1-broken",
+  "title": "West Africa Creator Launch Fellowship \u2014 Broken",
+  "logic": {
+    "all": [
+      {
+        "field": "age",
+        "op": "between_inclusive",
+        "value": [
+          18,
+          30
+        ],
+        "reason": "AGE_OUT_OF_RANGE"
+      },
+      {
+        "field": "country",
+        "op": "in",
+        "value": [
+          "Nigeria",
+          "Ghana",
+          "Senegal",
+          "Sierra Leone",
+          "Liberia",
+          "Gambia"
+        ],
+        "reason": "COUNTRY_NOT_ELIGIBLE"
+      },
+      {
+        "field": "region",
+        "op": "in",
+        "value": [
+          "Lagos",
+          "Abuja",
+          "Kano"
+        ],
+        "reason": "GLOBAL_PILOT_REGION_CONSTRAINT"
+      },
+      {
+        "field": "status",
+        "op": "in",
+        "value": [
+          "student",
+          "recent_graduate",
+          "unemployed"
+        ],
+        "reason": "STATUS_NOT_ELIGIBLE"
+      },
+      {
+        "field": "monthly_household_income_usd",
+        "op": "lte",
+        "value": 350,
+        "reason": "INCOME_ABOVE_THRESHOLD"
+      },
+      {
+        "any": [
+          {
+            "field": "has_portfolio",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "experience_months",
+            "op": "gte",
+            "value": 6
+          }
+        ],
+        "reason": "INSUFFICIENT_EVIDENCE"
+      },
+      {
+        "field": "prior_program_winner",
+        "op": "eq",
+        "value": false,
+        "reason": "PRIOR_WINNER"
+      },
+      {
+        "field": "identity_verified",
+        "op": "eq",
+        "value": true,
+        "reason": "IDENTITY_NOT_VERIFIED"
+      },
+      {
+        "field": "application_complete",
+        "op": "eq",
+        "value": true,
+        "reason": "APPLICATION_INCOMPLETE"
+      },
+      {
+        "field": "recommendation_count",
+        "op": "gte",
+        "value": 1,
+        "reason": "RECOMMENDATION_MISSING"
+      },
+      {
+        "field": "consent_to_processing",
+        "op": "eq",
+        "value": true,
+        "reason": "CONSENT_MISSING"
+      }
+    ]
+  },
+  "expected_static_findings": [
+    "ATTRIBUTE_COVERAGE_MISMATCH",
+    "UNSCOPED_GEOGRAPHIC_CONSTRAINT"
+  ]
+}
