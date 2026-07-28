@@ -37,3 +37,6 @@ temp/
 .idea/
 *.swp
 *.swo
+
+# Runtime webhook event storage
+data/webhook_events.jsonl
