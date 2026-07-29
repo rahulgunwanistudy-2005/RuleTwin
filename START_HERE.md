@@ -41,8 +41,11 @@ Read these next:
 
 ## Submission blocker
 
-The Sub0 backend **definition** (`sub0/`) and **Node integration** (`src/backend/`) are implemented
-and tested. Do not state that RuleTwin uses a *deployed* Sub0 backend or is hosted on LingoQL until
-the account-specific deploy steps in `docs/SUB0_INTEGRATION_REPORT.md` §19 are completed and evidence
-is captured. In `sub0` mode the app fails closed without a real backend; the SQLite `local-reference`
+The Sub0 backend **definition** (`sub0/`), **Node integration** (`src/backend/`), and the full
+**HTTP data-plane migration** are implemented and tested: in `BACKEND_MODE=sub0` every authoritative
+route/worker/webhook/audit operation flows through the backend contract → Sub0 adapter, proven
+end-to-end (incl. the 15/85/70 benchmark) by `npm run test:sub0-data-plane` with SQLite poisoned.
+Do not state that RuleTwin uses a *deployed* Sub0 backend or is hosted on LingoQL until the
+account-specific deploy steps in `docs/SUB0_LIVE_DEPLOYMENT_RUNBOOK.md` are completed and evidence is
+captured. In `sub0` mode the app fails closed without a real backend; the SQLite `local-reference`
 adapter is for development and deterministic tests only.

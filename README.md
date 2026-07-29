@@ -20,8 +20,8 @@ The seeded policy targets six West African countries but accidentally applies Ni
 - Typed deterministic policy compiler and static analyzer.
 - Coverage-mismatch, unsupported-field/operator, missing-explanation, impossible-range, and contradiction findings.
 - Safe CSV upload with bounds, type validation, immutable checksums, and duplicate snapshot detection.
-- A real **Sub0 backend definition** in `sub0/`: 13 models, 22 ABIs, a tenant/role access-control matrix, and a unique-index migration, all authored in the current documented Sub0 syntax.
-- A **backend-abstraction layer** (`src/backend/`) with a Sub0 HTTP client, Sub0 adapter, error mapping, and a `BACKEND_MODE` factory that fails closed in `sub0` mode and never falls back to SQLite.
+- A real **Sub0 backend definition** in `sub0/`: 13 models, 27 ABIs, a tenant/role access-control matrix, and a unique-index migration, all authored in the current documented Sub0 syntax.
+- A **backend domain contract** (`src/backend/contract.js`) that every HTTP route, the worker, the realtime hub, the reconciler, and the seed call — never SQLite, never raw Sub0 syntax. It is served by a Sub0 adapter (`sub0` mode, authoritative) or a local-reference adapter (SQLite, dev/tests), with a `BACKEND_MODE` factory that fails closed in `sub0` mode and never falls back to SQLite. The full sub0 data-plane (incl. the 15/85/70 benchmark) is proven end-to-end against an in-memory Sub0 emulator with SQLite poisoned: `npm run test:sub0-data-plane`.
 - SQLite-backed policies, datasets, runs, durable jobs, results, webhooks, and audit events (the labelled `local-reference` mode).
 - Four persisted simulation shards with a real controlled transient failure, checkpointed retry, and insert-once results.
 - Authenticated, run-scoped WebSocket progress with polling fallback.
@@ -46,8 +46,9 @@ for authoritative records. The Sub0 definition lives in `sub0/`; the Node integr
 `src/backend/`. Offline validation and the Sub0-specific tests run without any credentials:
 
 ```bash
-npm run sub0:validate   # offline: validates sub0/ models, ABIs, indexes, policies
-npm run test:sub0       # Sub0 contract + adapter + backend-mode tests
+npm run sub0:validate        # offline: validates sub0/ models, ABIs, indexes, policies
+npm run test:sub0            # Sub0 contract + adapter + backend-mode + data-plane tests
+npm run test:sub0-data-plane # full HTTP data-plane in sub0 mode over the emulator (SQLite poisoned)
 ```
 
 Against a deployed Sub0 project (see `docs/SUB0_INTEGRATION_REPORT.md` §19):
@@ -141,15 +142,17 @@ The `local-reference` path is:
 Browser → validated Node API → SQLite durable jobs → worker → WebSocket/polling → deterministic trace
 ```
 
-The `sub0` path (definition + adapter implemented; live deploy pending):
+The `sub0` path (data-plane wired end-to-end; live deploy pending):
 
 ```text
-Browser → Node BFF/compiler → Sub0 ABIs (PostgreSQL) → worker via Sub0 durable state → deterministic trace
+Browser → Node BFF/compiler → backend contract → Sub0 adapter → Sub0 ABIs (PostgreSQL)
+                                     ↑ worker, realtime auth, reconciler, seed all use the same contract
 ```
 
 Sub0 owns all durable state (models, relationships, tenant policies, idempotency); the deterministic
 policy compiler/evaluator stays in Node by design. See `docs/ARCHITECTURE.md`,
-`docs/SUB0_MIGRATION_PLAN.md`, `docs/SUB0_INTEGRATION_REPORT.md`, `sub0/`, and `lingoql/`.
+`docs/SUB0_DATA_PLANE_ROUTE_MATRIX.md`, `docs/SUB0_LIVE_DEPLOYMENT_RUNBOOK.md`,
+`docs/SUB0_INTEGRATION_REPORT.md`, `sub0/`, and `lingoql/`.
 
 ## Responsible-use boundary
 

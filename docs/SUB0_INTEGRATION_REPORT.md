@@ -4,7 +4,7 @@
 
 RuleTwin's backend has been migrated onto a real, documented **Sub0** backend definition and a
 mode-switched Node integration. The authoritative backend for production/hackathon mode is Sub0
-(PostgreSQL): 13 models, 22 ABIs, a tenant/role access-control matrix enforced inside the ABIs, and
+(PostgreSQL): 13 models, 27 ABIs, a tenant/role access-control matrix enforced inside the ABIs, and
 a unique-index migration that makes idempotency database-enforced. The Node application gained a
 backend-abstraction layer (`src/backend/`) with a Sub0 HTTP client, a Sub0 adapter, an error mapper,
 and a `BACKEND_MODE` factory that **fails closed** in sub0 mode and **never** reads or writes SQLite
@@ -16,8 +16,17 @@ adapter/client/error/mode tests, the existing app suite, and the exact 15/85/70 
 deployment and the live Sub0-backed benchmark run are the single remaining step and require a Sub0
 account/project (external blocker — see §18–§19).
 
-**Status: Real Sub0 integration implemented locally; live verification blocked by the absence of Sub0
-account credentials / a deployed project.**
+**Status: Complete Sub0 data-plane migration implemented locally and fully wired for Sub0 mode; live
+Sub0 project verification and deployment remain pending (external blocker — no account credentials).**
+
+Session 2 closed the one remaining gap from Session 1: the running HTTP application data-plane no
+longer serves SQLite directly. Every authoritative route, worker action, realtime authorization,
+reconciler, seed, publication, evaluation, webhook, trace, comparison, and audit operation now flows
+through a single backend domain contract (`src/backend/contract.js`) served by the Sub0 adapter in
+`BACKEND_MODE=sub0`. The full sub0 data-plane — including the 15/85/70 benchmark — is proven
+end-to-end against an in-memory Sub0 emulator with the SQLite constructor poisoned
+(`npm run test:sub0-data-plane`). See `docs/SUB0_DATA_PLANE_ROUTE_MATRIX.md` and
+`docs/SUB0_LIVE_DEPLOYMENT_RUNBOOK.md`.
 
 ## 2. Official Sub0 features used
 
@@ -65,38 +74,48 @@ Sub0 has no declarative row-policy file; authorization is enforced inside each A
 authoritative matrix is `sub0/policies/access-control.json` (roles: owner, reviewer, auditor,
 api_consumer, service_worker) and is asserted by `tests/sub0-contract.test.js`.
 
-## 7. ABIs (22)
+## 7. ABIs (27)
 
 Auth/workspace: `auth-issue-session`, `workspace-bootstrap`, `organization-ensure`,
-`program-ensure`, `policy-version-ensure`, `policy-version-get`. Policy: `policy-save-draft`,
-`policy-publish`. Dataset: `dataset-register`. Simulation: `simulation-create`, `simulation-get`,
+`program-ensure`, `policy-version-ensure`, `policy-version-get`, `policy-version-list`. Policy:
+`policy-save-draft`, `policy-publish`. Dataset: `dataset-register`, `dataset-get`, `dataset-list`,
+`dataset-snapshot`. Simulation: `simulation-create`, `simulation-get`, `simulation-results`,
 `trace-get`. Worker: `worker-claim-job`, `worker-save-checkpoint`, `worker-insert-result`,
 `worker-complete-job`, `worker-aggregate-run`. Published/webhook/audit/cron: `evaluate-published`,
 `webhook-ingest`, `audit-append`, `audit-list`, `reconcile-stale-jobs`. See `sub0/abi/README.md`.
+(Session 2 added the 5 list/get/snapshot/results read ABIs that back bootstrap, comparison, trace,
+and worker dataset-snapshot retrieval.)
 
 ## 8. Node adapter architecture
 
 ```text
 src/backend/
-  contract.js                 domain method list + assertImplementsContract
-  index.js                    createBackend(cfg): mode factory, fail-closed, no SQLite fallback
-  local-reference-adapter.js  wraps SQLite DB (dev/tests only)
-  sub0-adapter.js             implements the contract over Sub0 ABIs
+  contract.js                 full domain method list (33 methods) + assertImplementsContract
+  index.js                    createBackend(cfg): mode factory, fail-closed, delegates to adapter
+  local-reference-adapter.js  implements the contract over SQLite DB (dev/tests only)
+  sub0-adapter.js             implements the contract over Sub0 ABIs (authoritative)
   sub0-client.js              fetch client: base URL, bearer, timeout, correlation id, safe retry,
                               redaction, health probe
+  sub0-emulator.js            in-memory stateful Sub0 stand-in (fetch impl) for the data-plane tests
   sub0-errors.js              HTTP/transport → stable RuleTwin error codes
   sub0-contract.js            offline validator for sub0/*
 ```
 
-The rest of the app depends on the contract, never on raw Sub0 request shapes.
+Every HTTP route, the worker (`src/simulation.js`, `services/worker.js`), the realtime hub
+(`src/websocket.js`), the reconciler, and the seed (`src/demo.js` `seedWorkspace`) call ONLY the
+contract — never raw Sub0 request shapes and never SQLite. `src/server.js` exposes `createServer({
+backend, realtimeHub, simulation, seeder })` so tests inject a Sub0-backed or fake backend.
 
 ## 9. Worker architecture
 
-In sub0 mode the worker uses the adapter's durable-state methods — `claimJob` (atomic
-`FOR UPDATE SKIP LOCKED`), `saveCheckpoint`, `insertResult` (insert-once with divergent-replay
-detection), `completeJob`, `aggregateRun`. Progress is emitted only after Sub0-persisted state.
-`services/worker.js` fails closed in sub0 mode without a service token. The local-reference worker
-(`src/simulation.js`) is unchanged.
+`src/simulation.js` is now a single backend-agnostic worker: it drives claim → immutable policy +
+dataset snapshot → deterministic evaluation → insert-once result → checkpoint → complete →
+aggregate entirely through the contract (`claimJob` atomic `FOR UPDATE SKIP LOCKED`, `saveCheckpoint`,
+`insertResult` with divergent-replay detection, `completeJob`, `aggregateRun`). State is persisted
+through the backend BEFORE any realtime event is emitted. `services/worker.js` constructs that worker
+over the contract and fails closed in sub0 mode without a service token. In local-reference mode the
+same worker runs against SQLite via the local adapter, so behavior (four shards, safe retry, exactly
+300 insert-once results) is identical across modes.
 
 ## 10. Upload architecture
 
@@ -136,12 +155,17 @@ evaluation, duplicate-webhook suppression, immutable-update denial, access denia
 
 ## 15. Test evidence
 
-- App tests (incl. new Sub0 suites): **54/54 pass** (`npm test`).
-- Sub0 subset: **23/23 pass** (`npm run test:sub0`).
+- App tests (incl. all Sub0 suites): **67/67 pass** (`npm test`).
+- Sub0 subset (contract + adapter + backend-mode + data-plane): **36/36 pass** (`npm run test:sub0`).
+- Sub0 data-plane (full HTTP data-plane over the emulator, SQLite poisoned): **13/13 pass**
+  (`npm run test:sub0-data-plane`).
 - SDK tests: **4/4 pass** (`npm run test:sdk`).
-- Offline contract validation: **pass** — 13 models, 22 ABIs, 10 unique indexes
+- Offline contract validation: **pass** — 13 models, 27 ABIs, 10 unique indexes
   (`npm run sub0:validate`).
-- Lint: pass (91 files). Format: pass. `npm audit --omit=dev`: 0 vulnerabilities.
+- Lint: pass (98 files). Format: pass. `npm audit --omit=dev`: 0 vulnerabilities.
+- Benchmark: `{ rows: 300, brokenEligible: 15, fixedEligible: 85, decisionFlips: 70 }` — reproduced
+  through the Sub0 adapter/emulator by the data-plane suite (real evaluator over all 300 applicants,
+  persisted via the contract; not fixture values).
 
 ## 16. Benchmark evidence
 
@@ -164,7 +188,7 @@ closed without a reachable backend and a service token. No successful-deployment
 ## 19. Remaining manual steps
 
 1. Create a Sub0 project (LingoQL signup + `$20` credit) and select PostgreSQL.
-2. Recreate the 13 models and 22 ABIs from `sub0/` in the builder.
+2. Recreate the 13 models and 27 ABIs from `sub0/` in the builder.
 3. Set `RULETWIN_JWT_KEY` / `RULETWIN_WEBHOOK_SECRET` as Sub0 env vars.
 4. Apply `sub0/migrations/001_unique_indexes.sql` with `psql`.
 5. Upload the CSV snapshot; set `SUB0_DATASET_STORAGE_URL`.
@@ -177,9 +201,14 @@ closed without a reachable backend and a service token. No successful-deployment
 - No model-level unique constraints in Sub0 → enforced by direct-DB unique indexes + `ON CONFLICT`.
 - Raw-body webhook HMAC over `"<ts>.<raw>"` is kept in trusted Node; Sub0 owns event uniqueness/audit.
 - Deterministic policy evaluation stays in Node by design.
-- The demo HTTP data-plane runs in local-reference mode; full live serving through Sub0 is the
-  post-deployment step. `node:sqlite` is imported by the module graph but never instantiated in sub0
-  mode (proven by `tests/sub0-backend-mode.test.js`).
+- The HTTP data-plane now serves through the Sub0 adapter in sub0 mode (Session 2). `node:sqlite` is
+  imported by the module graph but is **never instantiated in sub0 mode** — proven by
+  `tests/sub0-backend-mode.test.js` and, across the whole running data-plane, by
+  `tests/sub0-data-plane.test.js` (the SQLite constructor is poisoned; no DB file is created).
+- Live serving against a real Sub0 project is the remaining step; the code is fully wired for it.
+  The `dataset-snapshot` live path returns a `storage_url`; the worker's snapshot fetch from object
+  storage is the one boundary that only exercises inline rows under the emulator and must be
+  validated against a live storage bucket during deployment (fails closed if storage is absent).
 
 ## 21. Screenshots / evidence placeholders
 
@@ -214,3 +243,18 @@ closed without a reachable backend and a service token. No successful-deployment
 - **Benchmark**: 300 applicants → 15 broken-eligible → 85 corrected-eligible → 70 flips (reproduced
   by `sub0:verify` before it records evidence). Actual live run identifiers will be filled in after
   deployment.
+- **Route → ABI mapping**: the complete table is `docs/SUB0_DATA_PLANE_ROUTE_MATRIX.md` (every HTTP
+  route, worker action, reconciler, and seed op, with its backend method, Sub0 ABI, local adapter
+  method, and test).
+- **Backend-mode isolation**: in `BACKEND_MODE=sub0` the server instantiates the Sub0 adapter and
+  never constructs SQLite (`backend.database === null`). `tests/sub0-data-plane.test.js` poisons the
+  SQLite constructor, drives every authoritative route + the worker + evaluation + webhooks + audit
+  through the emulator, and asserts no DB file is created and no secret leaks — the test
+  `sub0 mode serves the complete data-plane without opening SQLite`. Static proof:
+  `grep -RnE "new DB|node:sqlite|DatabaseSync" src services scripts` matches only `src/database.js`
+  and `src/backend/local-reference-adapter.js`.
+- **Golden benchmark execution method**: not fixture values — `tests/sub0-data-plane.test.js`
+  creates a `1-broken` run, runs the real worker (claim → immutable policy + dataset snapshot →
+  deterministic evaluator over all 300 applicants → insert-once results + checkpoints → aggregate),
+  all persisted through the Sub0 adapter, and asserts 300 processed / 15 eligible / retry recovered,
+  plus `GET /api/compare` = 70 flips and bootstrap = 15/85/70.
