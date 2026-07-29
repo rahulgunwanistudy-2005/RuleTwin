@@ -1,0 +1,36 @@
+{
+  "id": "workspace-bootstrap-01",
+  "resource": "workspace-bootstrap",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "sql_query": {
+        "query": "SELECT id, name, slug, status FROM organizations WHERE id = $1 LIMIT 1",
+        "parameters": ["$PROTECTED.org"]
+      }
+    },
+    {
+      "id": 2,
+      "mode": "QUERY",
+      "sql_query": {
+        "query": "SELECT id, slug, name, status FROM programs WHERE organization_id = $1 ORDER BY created_at",
+        "parameters": ["$PROTECTED.org"]
+      }
+    },
+    {
+      "id": 3,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT version, status, revision, content_hash, published_at FROM policy_versions WHERE organization_id = $1 ORDER BY version",
+        "parameters": ["$PROTECTED.org"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}

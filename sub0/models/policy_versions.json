@@ -1,0 +1,69 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "program_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "programs",
+      "key": "id"
+    }
+  },
+  "version": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32
+  },
+  "content_hash": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "policy_json": {
+    "type": "String",
+    "max_length": 200000
+  },
+  "compile_findings_json": {
+    "type": "String",
+    "max_length": 100000,
+    "optional": true
+  },
+  "revision": {
+    "type": "Number"
+  },
+  "published_at": {
+    "type": "DateTime",
+    "optional": true
+  },
+  "published_by": {
+    "type": "Number",
+    "optional": true,
+    "foreign_key": {
+      "of": "_user",
+      "key": "id"
+    }
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

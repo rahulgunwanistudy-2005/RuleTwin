@@ -1,0 +1,20 @@
+{
+  "id": "dataset-list-01",
+  "resource": "dataset-list",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT id, name, checksum, row_count, created_at FROM datasets WHERE organization_id = $1 ORDER BY created_at DESC",
+        "parameters": ["$PROTECTED.org"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}

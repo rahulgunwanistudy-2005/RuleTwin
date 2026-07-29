@@ -1,0 +1,93 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "program_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "programs",
+      "key": "id"
+    }
+  },
+  "policy_version_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "policy_versions",
+      "key": "id"
+    }
+  },
+  "dataset_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "datasets",
+      "key": "id"
+    }
+  },
+  "idempotency_key": {
+    "type": "String",
+    "max_length": 128,
+    "indexable": true
+  },
+  "input_hash": {
+    "type": "String",
+    "max_length": 128
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32,
+    "indexable": true
+  },
+  "total_rows": {
+    "type": "Number"
+  },
+  "processed_rows": {
+    "type": "Number"
+  },
+  "eligible_count": {
+    "type": "Number"
+  },
+  "retry_count": {
+    "type": "Number"
+  },
+  "realtime_uid": {
+    "type": "String",
+    "max_length": 128
+  },
+  "error_code": {
+    "type": "String",
+    "max_length": 64,
+    "optional": true
+  },
+  "error_message": {
+    "type": "String",
+    "max_length": 1024,
+    "optional": true
+  },
+  "completed_at": {
+    "type": "DateTime",
+    "optional": true
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

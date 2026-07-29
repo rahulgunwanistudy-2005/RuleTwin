@@ -1,0 +1,37 @@
+{
+  "id": "dataset-register-01",
+  "resource": "dataset-register",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "payload_validation": [
+        { "field": { "name": { "type": "STRING" } }, "min_length": 1, "max_length": 255 },
+        { "field": { "checksum": { "type": "STRING" } }, "min_length": 1, "max_length": 128 },
+        { "field": { "row_count": { "type": "NUMBER" } } },
+        { "field": { "schema_version": { "type": "STRING" } }, "min_length": 1, "max_length": 32 },
+        { "field": { "storage_url": { "type": "STRING" } }, "min_length": 1, "max_length": 1024 }
+      ],
+      "sql_query": {
+        "query": "INSERT INTO datasets (id, organization_id, name, checksum, row_count, schema_version, storage_url, validation_status, created_by, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, 'validated', $8, $9, $9) ON CONFLICT (organization_id, checksum) DO UPDATE SET updated_at = datasets.updated_at RETURNING id, checksum, row_count, validation_status, (xmax = 0) AS inserted",
+        "parameters": [
+          "$GENERATOR.UUID",
+          "$PROTECTED.org",
+          "$PAYLOAD.name",
+          "$PAYLOAD.checksum",
+          "$PAYLOAD.row_count",
+          "$PAYLOAD.schema_version",
+          "$PAYLOAD.storage_url",
+          "$PROTECTED.id",
+          "$DATETIME"
+        ]
+      },
+      "returnables": ["id", "checksum", "row_count", "validation_status", "inserted"]
+    }
+  ],
+  "returnables": ["self_"]
+}

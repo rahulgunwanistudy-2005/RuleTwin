@@ -1,0 +1,21 @@
+{
+  "id": "policy-version-get-01",
+  "resource": "policy-version-get",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT id, version, status, content_hash, revision, policy_json, published_at FROM policy_versions WHERE organization_id = $1 AND (version = $2 OR id = $3) LIMIT 1",
+        "parameters": ["$PROTECTED.org", "$PAYLOAD.version", "$PAYLOAD.policy_version_id"]
+      },
+      "returnables": ["id", "version", "status", "content_hash", "revision", "policy_json", "published_at"]
+    }
+  ],
+  "returnables": ["self_"]
+}

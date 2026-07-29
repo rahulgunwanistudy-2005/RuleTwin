@@ -1,0 +1,21 @@
+{
+  "id": "trace-get-01",
+  "resource": "trace-get",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT t.steps_json, t.policy_hash, t.input_hash, t.trace_hash, t.reference_snapshot, t.evaluated_at FROM decision_traces t WHERE t.run_id = $1 AND t.applicant_key = $2 AND t.organization_id = $3 LIMIT 1",
+        "parameters": ["$PAYLOAD.run_id", "$PAYLOAD.applicant_key", "$PROTECTED.org"]
+      },
+      "returnables": ["steps_json", "policy_hash", "input_hash", "trace_hash", "reference_snapshot", "evaluated_at"]
+    }
+  ],
+  "returnables": ["self_"]
+}

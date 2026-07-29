@@ -1,0 +1,29 @@
+{
+  "id": "worker-complete-job-01",
+  "resource": "worker-complete-job",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "UPDATE simulation_jobs SET status = $1, checkpoint = $2, last_error = $3, heartbeat_at = $4, updated_at = $4 WHERE id = $5 AND organization_id = $6 AND $7 = 'service_worker' AND status = 'running' RETURNING id, status, attempts",
+        "parameters": [
+          "$PAYLOAD.status",
+          "$PAYLOAD.checkpoint",
+          "$PAYLOAD.last_error",
+          "$DATETIME",
+          "$PAYLOAD.job_id",
+          "$PROTECTED.org",
+          "$PROTECTED.role"
+        ]
+      },
+      "returnables": ["id", "status", "attempts"]
+    }
+  ],
+  "returnables": ["self_"]
+}

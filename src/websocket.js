@@ -63,7 +63,7 @@ export class RealtimeHub {
     this.authorize = authorize;
   }
 
-  upgrade(request, socket) {
+  async upgrade(request, socket) {
     try {
       const url = new URL(request.url, 'http://ruletwin.local');
       const runId = url.searchParams.get('runId');
@@ -82,7 +82,9 @@ export class RealtimeHub {
         return;
       }
 
-      const run = this.getRun(runId);
+      // Run ownership + tenant is resolved through the backend contract (never SQLite directly),
+      // then the run-scoped realtime token is verified against that authoritative run.
+      const run = await this.getRun(runId);
       if (!run) {
         rejectUpgrade(socket, 404, 'Simulation run not found');
         return;
