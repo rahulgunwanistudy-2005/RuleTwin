@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { LocalReferenceAdapter } from '../src/backend/local-reference-adapter.js';
 import { DB } from '../src/database.js';
-import { fixed, seed } from '../src/demo.js';
+import { fixed, seedWorkspace } from '../src/demo.js';
 import { evaluatePolicy, policyHash } from '../src/policy-engine.js';
 
 function withDatabase(callback) {
@@ -18,10 +19,24 @@ function withDatabase(callback) {
   }
 }
 
+async function withDatabaseAsync(callback) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ruletwin-db-'));
+  const database = new DB(path.join(directory, 'test.db'));
+  try {
+    return await callback(database);
+  } finally {
+    database.close();
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
 
-test('seed command contract returns the exact demonstration benchmark', () => {
-  withDatabase((database) => {
-    assert.deepEqual(seed(database, { actorId: 'test', correlationId: 'test-seed' }), {
+
+test('seed command contract returns the exact demonstration benchmark', async () => {
+  await withDatabaseAsync(async (database) => {
+    // Seeding runs entirely through the backend contract (the local-reference adapter over this
+    // SQLite handle), proving the same seed path used against the Sub0 emulator.
+    const adapter = new LocalReferenceAdapter(database);
+    assert.deepEqual(await seedWorkspace(adapter, { actorId: 'test', correlationId: 'test-seed' }), {
       rows: 300,
       brokenEligible: 15,
       fixedEligible: 85,

@@ -1,0 +1,60 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "run_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "simulation_runs",
+      "key": "id"
+    }
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "shard_index": {
+    "type": "Number"
+  },
+  "row_start": {
+    "type": "Number"
+  },
+  "row_end": {
+    "type": "Number"
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32,
+    "indexable": true
+  },
+  "attempts": {
+    "type": "Number"
+  },
+  "checkpoint": {
+    "type": "Number"
+  },
+  "heartbeat_at": {
+    "type": "DateTime",
+    "optional": true
+  },
+  "last_error": {
+    "type": "String",
+    "max_length": 1024,
+    "optional": true
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

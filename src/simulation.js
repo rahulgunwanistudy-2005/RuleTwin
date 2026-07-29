@@ -1,62 +1,75 @@
 import { config } from './config.js';
-import { HttpError, invariant } from './errors.js';
+import { invariant } from './errors.js';
 import { evaluatePolicy } from './policy-engine.js';
-import { now, sleep, uid } from './utils.js';
+import { now, sleep } from './utils.js';
 
+// Fixed evaluation timestamp so every seeded/simulated decision is deterministic and the trace
+// hash is reproducible across local-reference and Sub0 backends.
+const DETERMINISTIC_EVALUATED_AT = '2026-07-26T12:00:00.000Z';
+
+// The simulation worker. It is backend-agnostic: it drives the run/job/result/trace lifecycle
+// entirely through the injected backend contract (claimJob, getRunExecutionContext,
+// saveCheckpoint, insertResult, completeJob, aggregateRun). In local-reference mode the contract
+// is served by SQLite; in sub0 mode it is served by Sub0 ABIs. State is ALWAYS persisted through
+// the contract before any realtime event is broadcast.
 export class SimulationService {
-  constructor(db, hub, { embedded = config.embeddedWorker } = {}) {
-    this.db = db;
+  constructor(backend, hub, { embedded = config.embeddedWorker, serviceContext } = {}) {
+    this.backend = backend;
     this.hub = hub;
     this.embedded = embedded;
+    this.serviceContext = serviceContext || {};
     this.busy = false;
     this.delay = config.simulationDelayMs;
   }
 
-  start(session, request, correlationId) {
-    const old = this.db.runByKey(session.organizationId, request.idempotencyKey);
-    if (old) {
-      invariant(
-        old.policy_version === request.version && old.dataset_id === request.datasetId,
-        409,
-        'IDEMPOTENCY_KEY_CONFLICT',
-        'This idempotency key was already used with different simulation parameters.',
-      );
-      return { ...old, duplicate: true };
-    }
+  // Route entry point: authorize inputs, create the run + shards through the backend, then kick
+  // the embedded worker (local dev) or leave it for the standalone worker (sub0).
+  async start(session, request, correlationId) {
+    const organizationId = session.organizationId;
+    const principal = session;
 
-    const policy = this.db.getPolicy(session.organizationId, request.version);
+    const policy = await this.backend.getPolicyVersion({ principal, organizationId, version: request.version });
     invariant(policy, 422, 'POLICY_NOT_FOUND', 'The selected policy version does not exist.');
     invariant(policy.status !== 'archived', 422, 'POLICY_ARCHIVED', 'Archived policies cannot be simulated.');
-    const dataset = this.db.getDataset(session.organizationId, request.datasetId);
+
+    const dataset = await this.backend.getDataset({ principal, organizationId, datasetId: request.datasetId });
     invariant(dataset, 422, 'DATASET_NOT_FOUND', 'The selected dataset does not exist.');
 
-    const createdAt = now();
-    const run = this.db.createRun({
-      id: uid('run'),
-      organizationId: session.organizationId,
+    const created = await this.backend.createSimulation({
+      principal,
+      organizationId,
       idempotencyKey: request.idempotencyKey,
-      policyVersion: request.version,
+      version: request.version,
       datasetId: request.datasetId,
-      totalRows: dataset.row_count,
+      totalRows: dataset.rowCount,
       injectFailure: request.injectFailure,
-      createdAt,
     });
-    this.db.audit(
-      session.organizationId,
-      session.sub,
+
+    if (created.duplicate) {
+      const summary = await this.backend.getSimulation({ principal, organizationId, runId: created.id });
+      return { ...summary, duplicate: true };
+    }
+
+    await this.backend.appendAudit({
+      organizationId,
+      actorId: session.sub,
       correlationId,
-      'simulation.queued',
-      'simulation',
-      run.id,
-      { version: request.version, datasetId: request.datasetId },
-    );
-    this.emit(run.id, 'run.queued', { total: run.total_rows });
+      action: 'simulation.queued',
+      resourceType: 'simulation',
+      resourceId: created.id,
+      metadata: { version: request.version, datasetId: request.datasetId },
+    });
+
+    const summary = await this.backend.getSimulation({ principal, organizationId, runId: created.id });
+    this.emit(created.id, 'run.queued', { total: summary.total_rows });
     if (this.embedded) this.kick();
-    return run;
+    return summary;
   }
 
   kick() {
-    queueMicrotask(() => this.processUntilIdle());
+    queueMicrotask(() => {
+      this.processUntilIdle().catch(() => {});
+    });
   }
 
   async processUntilIdle() {
@@ -64,7 +77,7 @@ export class SimulationService {
     this.busy = true;
     try {
       while (true) {
-        const job = this.db.nextQueuedJob();
+        const job = await this.backend.claimJob({ serviceContext: this.serviceContext });
         if (!job) break;
         await this.processJob(job);
       }
@@ -74,133 +87,113 @@ export class SimulationService {
   }
 
   async processJob(job) {
-    const run = this.db.runByIdAnyOrganization(job.run_id);
-    if (!run || ['completed', 'failed', 'cancelled'].includes(run.status)) return;
-    const policy = this.db.getPolicy(run.organization_id, run.policy_version);
-    const dataset = this.db.getDataset(run.organization_id, run.dataset_id);
-    if (!policy || !dataset) {
-      this.failJob(job, run, 'RUN_INPUT_MISSING', 'Policy or dataset was removed before execution.');
+    const runId = job.run_id;
+    const organizationId = job.organization_id;
+
+    const exec = await this.backend.getRunExecutionContext({
+      serviceContext: this.serviceContext,
+      organizationId,
+      runId,
+      version: job.policy_version,
+      datasetId: job.dataset_id,
+    });
+    if (!exec || !exec.policy || !exec.rows) {
+      await this.backend.completeJob({
+        serviceContext: this.serviceContext,
+        runId,
+        jobId: job.id,
+        patch: { status: 'failed', last_error: 'Policy or dataset was removed before execution.', error_code: 'RUN_INPUT_MISSING' },
+      });
+      this.emit(runId, 'run.failed', { code: 'RUN_INPUT_MISSING', message: 'Policy or dataset was removed before execution.' });
       return;
     }
 
-    this.db.updateRun(run.id, { status: 'running', updated_at: now() });
-    this.emit(run.id, 'shard.started', { shard: job.shard_index, attempt: job.attempts });
+    this.emit(runId, 'shard.started', { shard: job.shard_index, attempt: job.attempts });
 
     try {
-      if (run.inject_failure && job.shard_index === 1 && job.attempts === 1) {
+      if (job.inject_failure && job.shard_index === 1 && job.attempts === 1) {
         throw new Error('Controlled demo fault: transient worker interruption.');
       }
 
       for (let index = job.checkpoint; index < job.row_end; index += 1) {
-        const applicant = dataset.rows[index];
-        const evaluation = evaluatePolicy(policy.policy, applicant, {
-          evaluatedAt: '2026-07-26T12:00:00.000Z',
-        });
-        this.db.insertResultOnce(run.id, applicant, evaluation);
-        const metrics = this.db.resultMetrics(run.id);
-        const processed = metrics.processed;
-        const eligible = metrics.eligible || 0;
-        const timestamp = now();
-        this.db.updateJob(job.id, {
+        const applicant = exec.rows[index];
+        const evaluation = evaluatePolicy(exec.policy, applicant, { evaluatedAt: DETERMINISTIC_EVALUATED_AT });
+        // Persist the authoritative result and checkpoint BEFORE emitting any progress event.
+        await this.backend.insertResult({ serviceContext: this.serviceContext, runId, applicant, evaluation });
+        const metrics = await this.backend.saveCheckpoint({
+          serviceContext: this.serviceContext,
+          runId,
+          jobId: job.id,
           checkpoint: index + 1,
-          heartbeat_at: timestamp,
-          updated_at: timestamp,
-        });
-        this.db.updateRun(run.id, {
-          processed_rows: processed,
-          eligible_count: eligible,
-          updated_at: timestamp,
         });
         if (index % 10 === 0 || index + 1 === job.row_end) {
-          this.emit(run.id, 'shard.progress', {
+          this.emit(runId, 'shard.progress', {
             shard: job.shard_index,
-            processed,
-            total: run.total_rows,
-            eligible,
+            processed: metrics.processed,
+            total: job.total_rows ?? exec.rows.length,
+            eligible: metrics.eligible,
           });
           await sleep(this.delay);
         }
       }
 
-      this.db.updateJob(job.id, {
-        status: 'completed',
-        checkpoint: job.row_end,
-        heartbeat_at: now(),
-        last_error: null,
-        updated_at: now(),
+      await this.backend.completeJob({
+        serviceContext: this.serviceContext,
+        runId,
+        jobId: job.id,
+        patch: { status: 'completed', checkpoint: job.row_end },
       });
-      this.emit(run.id, 'shard.completed', { shard: job.shard_index });
-      await this.aggregateIfComplete(run);
+      this.emit(runId, 'shard.completed', { shard: job.shard_index });
+      await this.aggregateIfComplete(job);
     } catch (error) {
       if (job.attempts < config.workerMaxAttempts) {
-        const retryCount = run.retry_count + 1;
-        this.db.updateJob(job.id, {
-          status: 'retrying',
-          last_error: error.message,
-          heartbeat_at: now(),
-          updated_at: now(),
+        await this.backend.completeJob({
+          serviceContext: this.serviceContext,
+          runId,
+          jobId: job.id,
+          patch: { status: 'retrying', last_error: error.message },
         });
-        this.db.updateRun(run.id, {
-          status: 'retrying',
-          retry_count: retryCount,
-          updated_at: now(),
-        });
-        this.emit(run.id, 'shard.retrying', {
+        this.emit(runId, 'shard.retrying', {
           shard: job.shard_index,
           attempt: job.attempts + 1,
           reason: 'Transient worker interruption — safely recovered',
         });
         await sleep(this.delay * 2);
       } else {
-        this.failJob(job, run, 'WORKER_RETRY_EXHAUSTED', error.message);
+        await this.backend.completeJob({
+          serviceContext: this.serviceContext,
+          runId,
+          jobId: job.id,
+          patch: { status: 'failed', last_error: error.message, error_code: 'WORKER_RETRY_EXHAUSTED' },
+        });
+        this.emit(runId, 'run.failed', { code: 'WORKER_RETRY_EXHAUSTED', message: error.message });
       }
     }
   }
 
-  async aggregateIfComplete(run) {
-    const jobs = this.db.jobsForRun(run.id);
-    if (!jobs.every((job) => job.status === 'completed')) return;
-    this.db.updateRun(run.id, { status: 'aggregating', updated_at: now() });
-    this.emit(run.id, 'run.aggregating');
-    await sleep(this.delay);
-    const results = this.db.results(run.id);
-    const eligible = results.filter((result) => result.decision === 'eligible').length;
-    const timestamp = now();
-    this.db.updateRun(run.id, {
-      status: 'completed',
-      processed_rows: results.length,
-      eligible_count: eligible,
-      updated_at: timestamp,
-      completed_at: timestamp,
-    });
-    this.db.audit(
-      run.organization_id,
-      'worker',
-      `run-${run.id}`,
-      'simulation.completed',
-      'simulation',
-      run.id,
-      { eligible, retries: run.retry_count },
-    );
-    this.emit(run.id, 'run.completed', {
-      summary: this.db.summary(run.organization_id, run.id),
-    });
-  }
+  async aggregateIfComplete(job) {
+    const runId = job.run_id;
+    const organizationId = job.organization_id;
+    const aggregate = await this.backend.aggregateRun({ serviceContext: this.serviceContext, runId, organizationId });
+    if (aggregate.pending) return;
 
-  failJob(job, run, code, message) {
-    this.db.updateJob(job.id, {
-      status: 'failed',
-      last_error: message,
-      heartbeat_at: now(),
-      updated_at: now(),
+    this.emit(runId, 'run.aggregating');
+    await sleep(this.delay);
+    await this.backend.appendAudit({
+      organizationId,
+      actorId: 'worker',
+      correlationId: `run-${runId}`,
+      action: 'simulation.completed',
+      resourceType: 'simulation',
+      resourceId: runId,
+      metadata: { eligible: aggregate.eligible },
     });
-    this.db.updateRun(run.id, {
-      status: 'failed',
-      error_code: code,
-      error_message: message,
-      updated_at: now(),
+    const summary = await this.backend.getSimulation({
+      principal: { organizationId, ...this.serviceContext },
+      organizationId,
+      runId,
     });
-    this.emit(run.id, 'run.failed', { code, message });
+    this.emit(runId, 'run.completed', { summary });
   }
 
   emit(runId, type, details = {}) {

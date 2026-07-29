@@ -1,0 +1,20 @@
+{
+  "id": "dataset-get-01",
+  "resource": "dataset-get",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT id, name, checksum, row_count, storage_url FROM datasets WHERE organization_id = $1 AND id = $2 LIMIT 1",
+        "parameters": ["$PROTECTED.org", "$PAYLOAD.dataset_id"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}

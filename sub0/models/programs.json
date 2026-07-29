@@ -1,0 +1,49 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "slug": {
+    "type": "String",
+    "max_length": 255,
+    "indexable": true
+  },
+  "name": {
+    "type": "String",
+    "max_length": 255,
+    "fts": true
+  },
+  "description": {
+    "type": "String",
+    "max_length": 2000,
+    "optional": true
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32
+  },
+  "created_by": {
+    "type": "Number",
+    "optional": true,
+    "foreign_key": {
+      "of": "_user",
+      "key": "id"
+    }
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

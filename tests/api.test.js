@@ -212,7 +212,7 @@ test('simulation idempotency returns the original run and rejects conflicting re
     body: { ...body, version: '1-broken' },
   });
   assert.equal(conflict.response.status, 409);
-  assert.equal(conflict.payload.error.code, 'IDEMPOTENCY_KEY_CONFLICT');
+  assert.equal(conflict.payload.error.code, 'IDEMPOTENCY_CONFLICT');
   await waitForRunStatus(first.payload.id, 'completed');
 });
 
@@ -306,7 +306,7 @@ test('timestamped HMAC webhook is atomic, idempotent, and payload-aware', async 
     raw: changedRaw,
   });
   assert.equal(conflict.response.status, 409);
-  assert.equal(conflict.payload.error.code, 'WEBHOOK_IDEMPOTENCY_CONFLICT');
+  assert.equal(conflict.payload.error.code, 'WEBHOOK_EVENT_CONFLICT');
 });
 
 test('expired and invalid webhook signatures are rejected before evaluation', async () => {

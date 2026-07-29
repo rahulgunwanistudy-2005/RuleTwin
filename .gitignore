@@ -40,3 +40,6 @@ temp/
 
 # Runtime webhook event storage
 data/webhook_events.jsonl
+
+# Environment-specific Sub0 verification evidence
+docs/sub0-verification.json

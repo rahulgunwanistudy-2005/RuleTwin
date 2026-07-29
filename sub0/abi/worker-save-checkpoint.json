@@ -1,0 +1,21 @@
+{
+  "id": "worker-save-checkpoint-01",
+  "resource": "worker-save-checkpoint",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "UPDATE simulation_jobs SET checkpoint = $1, heartbeat_at = $2, updated_at = $2 WHERE id = $3 AND organization_id = $4 AND $5 = 'service_worker' AND status = 'running' RETURNING id, checkpoint",
+        "parameters": ["$PAYLOAD.checkpoint", "$DATETIME", "$PAYLOAD.job_id", "$PROTECTED.org", "$PROTECTED.role"]
+      },
+      "returnables": ["id", "checkpoint"]
+    }
+  ],
+  "returnables": ["self_"]
+}

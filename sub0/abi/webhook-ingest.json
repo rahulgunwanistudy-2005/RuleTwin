@@ -1,0 +1,48 @@
+{
+  "id": "webhook-ingest-01",
+  "resource": "webhook-ingest",
+  "run_in_background": false,
+  "webhook": {
+    "verifications": {
+      "HmacSignatureVerifier": {
+        "sig_header": "$HEADER.x-ruletwin-signature",
+        "secret_key": "$ENV.RULETWIN_WEBHOOK_SECRET",
+        "algorithm": "sha256"
+      }
+    }
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "sql_query": {
+        "query": "INSERT INTO webhook_events (id, organization_id, provider, external_event_id, payload_hash, status, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, 'processed', $6, $6) ON CONFLICT (organization_id, provider, external_event_id) DO NOTHING RETURNING id, status",
+        "parameters": [
+          "$GENERATOR.UUID",
+          "$PAYLOAD.organization_id",
+          "$PAYLOAD.provider",
+          "$PAYLOAD.external_event_id",
+          "$PAYLOAD.payload_hash",
+          "$DATETIME"
+        ]
+      },
+      "returnables": ["id", "status"]
+    },
+    {
+      "id": 2,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT external_event_id, payload_hash, status, evaluation_trace_id, result_hash, (payload_hash = $1) AS payload_matches FROM webhook_events WHERE organization_id = $2 AND provider = $3 AND external_event_id = $4 LIMIT 1",
+        "parameters": [
+          "$PAYLOAD.payload_hash",
+          "$PAYLOAD.organization_id",
+          "$PAYLOAD.provider",
+          "$PAYLOAD.external_event_id"
+        ]
+      },
+      "returnables": ["external_event_id", "status", "evaluation_trace_id", "result_hash", "payload_matches"]
+    }
+  ],
+  "returnables": ["self_"]
+}

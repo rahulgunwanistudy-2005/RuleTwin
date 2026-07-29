@@ -1,0 +1,20 @@
+{
+  "id": "audit-list-01",
+  "resource": "audit-list",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT id, actor_id, actor_role, action, resource_type, resource_id, correlation_id, metadata_json, created_at FROM audit_events WHERE organization_id = $1 ORDER BY created_at DESC LIMIT 50",
+        "parameters": ["$PROTECTED.org"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}
