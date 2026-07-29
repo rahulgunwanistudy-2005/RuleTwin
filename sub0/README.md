@@ -31,7 +31,7 @@ transactional multi-statement SQL, and `SELECT … FOR UPDATE SKIP LOCKED` job c
 
 1. Create a project at `https://sub0.app` and select PostgreSQL.
 2. Recreate the 13 models from `models/` (field-for-field).
-3. Recreate the 22 endpoints from `abi/`.
+3. Recreate the 27 endpoints from `abi/`.
 4. Set the Sub0/LingoQL environment variables from `../.env.example`
    (`RULETWIN_JWT_KEY`, `RULETWIN_WEBHOOK_SECRET`, …) in the LingoQL dashboard. Never paste secrets
    into these files.

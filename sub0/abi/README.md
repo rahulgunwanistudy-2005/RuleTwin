@@ -39,8 +39,12 @@ Each file is a Sub0 endpoint definition authored in the current documented Sub0 
   workers can never claim the same shard.
 - **Idempotency conflict vs. reuse**: the create/insert action does `ON CONFLICT DO NOTHING`; a
   second action reads the existing row and returns a boolean (`same_inputs` / `trace_matches` /
-  `payload_matches`). The Node adapter maps a mismatch to `IDEMPOTENCY_CONFLICT` /
-  `RESULT_IDEMPOTENCY_CONFLICT` / `WEBHOOK_EVENT_CONFLICT` and a match to the original result.
+  `payload_matches`). Both adapters map a mismatch to the canonical, backend-neutral codes
+  `IDEMPOTENCY_CONFLICT` (run idempotency key and divergent result replay) or `WEBHOOK_EVENT_CONFLICT`
+  (changed webhook payload), and a match to the original result. The local-reference adapter
+  normalizes its internal SQLite conflict codes to these same public codes, so an equivalent conflict
+  yields an identical `409` + code + response shape in both modes (asserted by
+  `tests/backend-parity.test.js`).
 - **Deterministic evaluation stays in Node.** Sub0 stores and serves the immutable policy JSON and
   hashes; the policy compiler/evaluator (`src/policy-engine.js`) computes decisions. Sub0 is never
   asked to make an AI or non-deterministic decision.

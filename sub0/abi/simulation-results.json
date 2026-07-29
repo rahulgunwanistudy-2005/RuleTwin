@@ -1,0 +1,20 @@
+{
+  "id": "simulation-results-01",
+  "resource": "simulation-results",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT s.applicant_key AS applicant_id, s.decision, s.reason_codes_json, t.trace_json, s.country FROM simulation_results s JOIN simulation_runs r ON r.id = s.run_id LEFT JOIN decision_traces t ON t.simulation_result_id = s.id WHERE s.run_id = $1 AND r.organization_id = $2 ORDER BY s.applicant_key",
+        "parameters": ["$PAYLOAD.run_id", "$PROTECTED.org"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}
