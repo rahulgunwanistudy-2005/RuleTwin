@@ -1,6 +1,6 @@
 import { DB } from '../database.js';
 import { HttpError } from '../errors.js';
-import { assertImplementsContract } from './contract.js';
+import { assertImplementsContract, BACKEND_CONTRACT_METHODS } from './contract.js';
 import { LocalReferenceAdapter } from './local-reference-adapter.js';
 import { Sub0Adapter } from './sub0-adapter.js';
 import { Sub0Client } from './sub0-client.js';
@@ -14,7 +14,11 @@ export const BACKEND_MODES = Object.freeze(['local-reference', 'sub0']);
 //   - BACKEND_MODE=sub0 NEVER constructs the SQLite DB (authoritative records never touch SQLite).
 //   - local-reference is the default and is never labelled as Sub0.
 //
-// `deps` allows tests to inject a DB constructor spy and a fetch implementation.
+// The returned object delegates every domain contract method to the active adapter, so the rest
+// of the application calls `backend.<method>()` without knowing which adapter is behind it.
+//
+// `deps` allows tests to inject a DB constructor spy and a fetch implementation (e.g. the in-memory
+// Sub0 emulator used by the sub0 data-plane tests).
 export function createBackend(cfg, deps = {}) {
   const mode = cfg.backendMode || 'local-reference';
 
@@ -47,18 +51,21 @@ export function createBackend(cfg, deps = {}) {
 }
 
 function descriptor(adapter, meta) {
-  return {
+  const backend = {
     mode: adapter.mode,
     adapter,
-    // In local-reference mode this is the raw SQLite DB (for the legacy synchronous routes).
+    // In local-reference mode this is the raw SQLite DB (exposed only for the local api tests).
     // In sub0 mode this is null: no authoritative record is read from or written to SQLite.
     database: adapter.database,
     client: meta.client || null,
     sqliteOpened: meta.sqliteOpened,
-    describe: () => adapter.describe(),
-    health: () => adapter.health(),
     close() {
       if (meta.db && typeof meta.db.close === 'function') meta.db.close();
     },
   };
+  // Delegate every domain contract method to the active adapter.
+  for (const name of BACKEND_CONTRACT_METHODS) {
+    backend[name] = (...args) => adapter[name](...args);
+  }
+  return backend;
 }
