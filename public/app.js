@@ -1592,7 +1592,25 @@ async function publishCorrectedPolicy() {
       record = { version: '2-fixed', status: published.status, hash: published.hash };
       state.bootstrap.published = state.bootstrap.published.filter((item) => item.version !== '2-fixed');
       state.bootstrap.published.push(record);
+      
+      // Update cURL snippets with the actual returned production routes!
+      if (published.endpoint && byId('curl-evaluate')) {
+        byId('curl-evaluate').textContent = `curl -X POST ${published.endpoint} \\
+  -H "Authorization: Bearer <token>" \\
+  -d '{"applicant": ...}'`;
+      }
+      if (published.webhookEndpoint && byId('curl-webhook')) {
+        byId('curl-webhook').textContent = `curl -X POST ${published.webhookEndpoint} \\
+  -H "x-ruletwin-signature: <hmac>" \\
+  -d '{"event": ...}'`;
+      }
     }
+    
+    // Explicitly re-fetch audit logs to show the new 'policy.published' event immediately
+    const auditRes = await request('/api/audit');
+    state.auditEvents = auditRes.events || [];
+    renderAudit(state.auditEvents);
+
     updatePolicyHeader();
     toast(`Published immutable ${record.hash.slice(0, 10)}…`);
   } catch (error) {
@@ -1660,8 +1678,7 @@ async function resetDemo() {
   }
 }
 
-function renderExecutionEvidence() {
-  const architecture = state.bootstrap.architecture;
+function renderExecutionEvidence(architecture) {
   const compliance = byId('compliance');
   compliance.replaceChildren();
   const cards = [
@@ -1837,6 +1854,12 @@ async function initialise() {
     state.sessionToken = session.token;
     state.bootstrap = await request('/api/bootstrap');
     state.compare = await request('/api/compare');
+    
+    // Explicitly fetch missing backend APIs to connect them to the frontend UI
+    state.architecture = await request('/api/architecture/status');
+    const auditRes = await request('/api/audit');
+    state.auditEvents = auditRes.events || [];
+
     selectPolicy('broken', { preserveHistory: false });
     bindSidebarNavigation();
     bindActions();
@@ -1844,8 +1867,26 @@ async function initialise() {
     populateDatasets();
     renderCountryComparison();
     renderChangedApplicants();
-    renderExecutionEvidence();
-    renderAudit(state.bootstrap.audit);
+    
+    // Pass explicitly fetched data instead of relying on bootstrap payload
+    renderExecutionEvidence(state.architecture);
+    renderAudit(state.auditEvents);
+    
+    // Set default cURL snippet display if already published
+    const published = state.bootstrap.published.find((p) => p.version === '2-fixed');
+    if (published && published.status === 'published') {
+      if (byId('curl-evaluate')) {
+        byId('curl-evaluate').textContent = `curl -X POST /api/v1/evaluate/eligibility-v2 \\
+  -H "Authorization: Bearer <token>" \\
+  -d '{"applicant": ...}'`;
+      }
+      if (byId('curl-webhook')) {
+        byId('curl-webhook').textContent = `curl -X POST /api/v1/webhooks/eligibility-v2 \\
+  -H "x-ruletwin-signature: <hmac>" \\
+  -d '{"event": ...}'`;
+      }
+    }
+
     byId('request').textContent = JSON.stringify(sampleApplicant, null, 2);
   } catch (error) {
     showFatal(error);

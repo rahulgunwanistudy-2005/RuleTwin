@@ -375,6 +375,21 @@
             <button class="btn-danger" id="immutable" type="button">Attempt to edit published version</button>
             <span id="reliabilityText">Production controls are exercised through backend invariants.</span>
           </div>
+          
+          <div class="api-integration" style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 24px;">
+            <h2 style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;">Production Integration Endpoints</h2>
+            <p style="font-size: 14px; color: var(--text-faint); margin-bottom: 20px;">Use these exact routes in your backend to evaluate the published policy or ingest signed webhooks.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="curl-box" style="background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;">
+                <span class="curl-label" style="display: block; font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px;">EVALUATE POLICY</span>
+                <code id="curl-evaluate" style="font-family: var(--font-mono); font-size: 12px; color: var(--text);">curl -X POST /api/v1/evaluate/...</code>
+              </div>
+              <div class="curl-box" style="background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;">
+                <span class="curl-label" style="display: block; font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px;">INGEST WEBHOOK</span>
+                <code id="curl-webhook" style="font-family: var(--font-mono); font-size: 12px; color: var(--text);">curl -X POST /api/v1/webhooks/...</code>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ─── 05 ARCHITECTURE ─── -->
@@ -404,6 +419,6 @@
     <div id="toast" role="status" aria-live="polite" class="toast-container"></div>
 
     <script src="/config.js"></script>
-    <script type="module" src="/app.js?v=9"></script>
+    <script type="module" src="/app.js?v=10"></script>
   </body>
 </html>
