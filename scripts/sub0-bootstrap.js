@@ -35,12 +35,14 @@ async function main() {
   const program = await adapter.ensureProgram({
     principal,
     id: PROGRAM_ID,
+    organizationId: demoOrganizationId,
     slug: PROGRAM_SLUG,
     name: 'West Africa Creator Launch Fellowship',
     description: 'Seeded demonstration program for the RuleTwin policy compiler.',
   });
   const brokenVersion = await adapter.upsertPolicyVersion({
     principal,
+    organizationId: demoOrganizationId,
     programId: PROGRAM_ID,
     version: '1-broken',
     status: 'draft',
@@ -49,6 +51,7 @@ async function main() {
   });
   const fixedVersion = await adapter.upsertPolicyVersion({
     principal,
+    organizationId: demoOrganizationId,
     programId: PROGRAM_ID,
     version: '2-fixed',
     status: 'valid',
@@ -57,6 +60,7 @@ async function main() {
   });
   const dataset = await adapter.registerDataset({
     principal,
+    organizationId: demoOrganizationId,
     name: '300 synthetic West Africa applicants',
     rowCount: applicants.length,
     checksum,

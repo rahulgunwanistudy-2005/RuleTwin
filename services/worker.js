@@ -4,18 +4,19 @@ import { log } from '../src/logger.js';
 import { NullRealtimeHub, SimulationService } from '../src/simulation.js';
 import { sleep } from '../src/utils.js';
 
+// The standalone worker drives the simulation lifecycle entirely through the backend contract.
+// In sub0 mode it claims/checkpoints/inserts/completes/aggregates through Sub0 ABIs (never
+// SQLite); it fails closed without a service token rather than degrading to a local store.
 const backend = createBackend(config);
-if (backend.mode === 'sub0') {
-  // The Sub0-backed worker uses the adapter's durable-state methods (claimJob, saveCheckpoint,
-  // insertResult, completeJob, aggregateRun). Running the loop requires a deployed Sub0 project
-  // and a SUB0_SERVICE_TOKEN; fail closed rather than polling SQLite in sub0 mode.
-  log('error', 'worker.sub0_runtime_pending', {
-    message: 'BACKEND_MODE=sub0: deploy Sub0 and provide SUB0_SERVICE_TOKEN before running the worker.',
+if (backend.mode === 'sub0' && !config.sub0ServiceToken) {
+  log('error', 'worker.sub0_service_token_missing', {
+    message: 'BACKEND_MODE=sub0: set SUB0_SERVICE_TOKEN before running the worker. Refusing to start.',
   });
   process.exit(1);
 }
-const db = backend.database;
-const worker = new SimulationService(db, new NullRealtimeHub(), { embedded: false });
+
+const serviceContext = { token: config.sub0ServiceToken };
+const worker = new SimulationService(backend, new NullRealtimeHub(), { embedded: false, serviceContext });
 const runOnce = process.env.WORKER_ONCE === 'true';
 let stopping = false;
 
@@ -31,10 +32,10 @@ try {
     await worker.processUntilIdle();
     if (!runOnce && !stopping) await sleep(config.workerPollMs);
   } while (!runOnce && !stopping);
-  log('info', 'worker.stopped', { runOnce, health: db.health() });
+  log('info', 'worker.stopped', { runOnce, mode: backend.mode, health: await backend.health() });
 } catch (error) {
   log('error', 'worker.failed', { error });
   process.exitCode = 1;
 } finally {
-  db.close();
+  backend.close();
 }

@@ -38,13 +38,13 @@ async function main() {
   const principal = { token: config.sub0ServiceToken, correlationId: 'sub0-verify' };
   const adapter = backend.adapter;
 
-  const brokenRecord = await adapter.getPolicyVersion({ principal, version: '1-broken' });
-  const fixedRecord = await adapter.getPolicyVersion({ principal, version: '2-fixed' });
+  const brokenRecord = await adapter.getPolicyVersion({ principal, organizationId: demoOrganizationId, version: '1-broken' });
+  const fixedRecord = await adapter.getPolicyVersion({ principal, organizationId: demoOrganizationId, version: '2-fixed' });
   if (!brokenRecord || !fixedRecord) throw new Error('Policy versions are not present in Sub0; run sub0:bootstrap first.');
 
   const expectedBroken = policyHash(broken);
   const expectedFixed = policyHash(fixed);
-  if (brokenRecord.content_hash !== expectedBroken || fixedRecord.content_hash !== expectedFixed) {
+  if (brokenRecord.hash !== expectedBroken || fixedRecord.hash !== expectedFixed) {
     throw new Error('Sub0 policy hashes do not match the local compiler output.');
   }
 
