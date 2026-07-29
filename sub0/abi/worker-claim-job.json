@@ -1,0 +1,21 @@
+{
+  "id": "worker-claim-job-01",
+  "resource": "worker-claim-job",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "UPDATE simulation_jobs SET status = 'running', attempts = attempts + 1, heartbeat_at = $1, updated_at = $1 WHERE $3 = 'service_worker' AND id = (SELECT j.id FROM simulation_jobs j JOIN simulation_runs r ON r.id = j.run_id WHERE j.organization_id = $2 AND j.status IN ('queued', 'retrying') AND r.status NOT IN ('completed', 'failed', 'cancelled') ORDER BY j.created_at, j.shard_index FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id, run_id, shard_index, row_start, row_end, checkpoint, attempts",
+        "parameters": ["$DATETIME", "$PROTECTED.org", "$PROTECTED.role"]
+      },
+      "returnables": ["id", "run_id", "shard_index", "row_start", "row_end", "checkpoint", "attempts"]
+    }
+  ],
+  "returnables": ["self_"]
+}

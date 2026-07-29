@@ -1,0 +1,60 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "organization_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "organizations",
+      "key": "id"
+    }
+  },
+  "program_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "programs",
+      "key": "id"
+    }
+  },
+  "policy_version_id": {
+    "type": "String",
+    "max_length": 64,
+    "indexable": true,
+    "foreign_key": {
+      "of": "policy_versions",
+      "key": "id"
+    }
+  },
+  "slug": {
+    "type": "String",
+    "max_length": 255,
+    "indexable": true
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32
+  },
+  "published_at": {
+    "type": "DateTime"
+  },
+  "published_by": {
+    "type": "Number",
+    "optional": true,
+    "foreign_key": {
+      "of": "_user",
+      "key": "id"
+    }
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

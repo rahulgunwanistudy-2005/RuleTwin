@@ -1,0 +1,33 @@
+{
+  "id": "evaluate-published-01",
+  "resource": "evaluate-published",
+  "rate_limit": {
+    "limit": 120,
+    "identifier": "$HEADER.ip",
+    "expires_after": 60
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "payload_validation": [
+        { "field": { "endpoint_slug": { "type": "STRING" } }, "min_length": 1, "max_length": 255 },
+        { "field": { "api_key_hash": { "type": "STRING" } }, "min_length": 1, "max_length": 128 }
+      ],
+      "sql_query": {
+        "query": "SELECT p.id AS policy_version_id, p.policy_json, p.content_hash, e.organization_id FROM published_endpoints e JOIN policy_versions p ON p.id = e.policy_version_id JOIN api_keys k ON k.published_endpoint_id = e.id WHERE e.slug = $1 AND e.status = 'active' AND p.status = 'published' AND k.key_hash = $2 AND k.status = 'active' AND (k.expires_at IS NULL OR k.expires_at > $3) LIMIT 1",
+        "parameters": ["$PAYLOAD.endpoint_slug", "$PAYLOAD.api_key_hash", "$DATETIME"]
+      },
+      "returnables": ["policy_version_id", "policy_json", "content_hash", "organization_id"]
+    },
+    {
+      "id": 2,
+      "mode": "QUERY",
+      "sql_query": {
+        "query": "UPDATE api_keys SET last_used_at = $1 WHERE key_hash = $2 AND status = 'active' RETURNING id",
+        "parameters": ["$DATETIME", "$PAYLOAD.api_key_hash"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}

@@ -1,0 +1,130 @@
+{
+  "note": "Sub0 has no separate declarative row-policy file. Authorization in Sub0 is enforced INSIDE each ABI (sub0/abi/*.json) by (1) protecting the endpoint with `protected.extract_claims`, (2) deriving the tenant/actor from the verified `$PROTECTED` token claims (never from a client-supplied organization id), and (3) constraining every `sql_query` with a `WHERE organization_id = $PROTECTED.org` clause plus a role check. This file is the authoritative specification of that enforced matrix and is asserted by tests/sub0-contract.test.js.",
+  "principal_source": "$PROTECTED (verified JWT claims: id, org, role, membership_id). Client-provided organization_id is ignored for authorization.",
+  "roles": {
+    "owner": {
+      "may": [
+        "organization.manage",
+        "membership.manage",
+        "program.create",
+        "program.edit_draft",
+        "policy.create_draft",
+        "policy.edit_draft",
+        "policy.compile",
+        "dataset.upload",
+        "simulation.start",
+        "simulation.compare",
+        "policy.publish",
+        "apikey.manage",
+        "audit.read"
+      ],
+      "may_not": ["policy.mutate_published"]
+    },
+    "reviewer": {
+      "may": [
+        "program.read",
+        "policy.edit_draft",
+        "policy.compile",
+        "simulation.start",
+        "simulation.compare",
+        "trace.read"
+      ],
+      "may_not": ["policy.publish", "membership.manage", "apikey.manage"]
+    },
+    "auditor": {
+      "may": [
+        "policy.read_published",
+        "simulation.read_completed",
+        "trace.read",
+        "audit.read"
+      ],
+      "may_not": [
+        "policy.edit_draft",
+        "simulation.start",
+        "policy.publish",
+        "membership.manage",
+        "apikey.manage"
+      ]
+    },
+    "api_consumer": {
+      "may": ["published.evaluate"],
+      "may_not": [
+        "program.read",
+        "policy.read_draft",
+        "simulation.read",
+        "audit.read"
+      ]
+    },
+    "service_worker": {
+      "may": [
+        "job.claim",
+        "job.checkpoint",
+        "job.heartbeat",
+        "result.insert",
+        "trace.write",
+        "job.complete",
+        "job.fail",
+        "run.aggregate"
+      ],
+      "may_not": [
+        "membership.manage",
+        "policy.publish",
+        "program.change_ownership",
+        "cross_organization.access"
+      ]
+    }
+  },
+  "enforced_invariants": [
+    {
+      "id": "tenant-isolation",
+      "rule": "Every tenant-scoped sql_query filters by organization_id = $PROTECTED.org. A client cannot read or write another organization's rows by supplying a different organization_id in the payload.",
+      "enforced_in": ["all tenant-scoped ABIs"]
+    },
+    {
+      "id": "publish-owner-only",
+      "rule": "policy-publish requires $PROTECTED.role = 'owner'.",
+      "enforced_in": ["policy-publish.json"]
+    },
+    {
+      "id": "published-immutable",
+      "rule": "policy-save-draft UPDATE has `AND status <> 'published'`; a published version can never be mutated.",
+      "enforced_in": ["policy-save-draft.json"]
+    },
+    {
+      "id": "auditor-read-only",
+      "rule": "Auditor role has no INSERT/UPDATE ABI grants; only read endpoints accept the auditor role.",
+      "enforced_in": ["audit-list.json", "simulation-get.json", "trace-get.json"]
+    },
+    {
+      "id": "api-consumer-scope",
+      "rule": "The api_consumer principal is authenticated by an api_keys hash, is scoped to a single published endpoint, and can reach only evaluate-published.",
+      "enforced_in": ["evaluate-published.json"]
+    },
+    {
+      "id": "worker-scope",
+      "rule": "service_worker endpoints operate only on simulation_jobs / simulation_results / decision_traces for runs in the worker's own organization; they cannot touch memberships, programs, or policy publication.",
+      "enforced_in": [
+        "worker-claim-job.json",
+        "worker-save-checkpoint.json",
+        "worker-insert-result.json",
+        "worker-complete-job.json",
+        "worker-aggregate-run.json"
+      ]
+    },
+    {
+      "id": "nested-isolation",
+      "rule": "Joins that traverse relationships (run -> job -> result) still constrain the root organization_id to $PROTECTED.org, so a nested relationship cannot bypass tenant isolation.",
+      "enforced_in": ["simulation-get.json", "simulation-compare.json"]
+    }
+  ],
+  "negative_tests_required": [
+    "org A principal cannot read org B program",
+    "reviewer cannot publish",
+    "auditor cannot mutate a draft",
+    "api_consumer cannot list policies or simulations",
+    "service_worker cannot modify memberships",
+    "payload organization_id override is ignored",
+    "published policy cannot be updated",
+    "nested run/job/result join cannot cross tenants"
+  ]
+}

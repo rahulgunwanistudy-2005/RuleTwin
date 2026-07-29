@@ -1,0 +1,37 @@
+{
+  "id": "policy-version-ensure-01",
+  "resource": "policy-version-ensure",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "payload_validation": [
+        { "field": { "program_id": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "version": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "status": { "type": "STRING" } }, "min_length": 1, "max_length": 32 },
+        { "field": { "content_hash": { "type": "STRING" } }, "min_length": 1, "max_length": 128 },
+        { "field": { "policy_json": { "type": "STRING" } }, "min_length": 1, "max_length": 200000 }
+      ],
+      "sql_query": {
+        "query": "INSERT INTO policy_versions (id, organization_id, program_id, version, status, content_hash, policy_json, revision, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, $8) ON CONFLICT (program_id, version) DO UPDATE SET content_hash = policy_versions.content_hash RETURNING id, version, status, content_hash, (xmax = 0) AS created",
+        "parameters": [
+          "$GENERATOR.UUID",
+          "$PROTECTED.org",
+          "$PAYLOAD.program_id",
+          "$PAYLOAD.version",
+          "$PAYLOAD.status",
+          "$PAYLOAD.content_hash",
+          "$PAYLOAD.policy_json",
+          "$DATETIME"
+        ]
+      },
+      "returnables": ["id", "version", "status", "content_hash", "created"]
+    }
+  ],
+  "returnables": ["self_"]
+}

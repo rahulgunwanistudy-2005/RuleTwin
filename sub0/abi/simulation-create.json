@@ -1,0 +1,54 @@
+{
+  "id": "simulation-create-01",
+  "resource": "simulation-create",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "payload_validation": [
+        { "field": { "program_id": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "policy_version_id": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "dataset_id": { "type": "STRING" } }, "min_length": 1, "max_length": 64 },
+        { "field": { "idempotency_key": { "type": "STRING" } }, "min_length": 8, "max_length": 128 },
+        { "field": { "input_hash": { "type": "STRING" } }, "min_length": 1, "max_length": 128 },
+        { "field": { "total_rows": { "type": "NUMBER" } } },
+        { "field": { "realtime_uid": { "type": "STRING" } }, "min_length": 1, "max_length": 128 }
+      ],
+      "sql_query": {
+        "query": "INSERT INTO simulation_runs (id, organization_id, program_id, policy_version_id, dataset_id, idempotency_key, input_hash, status, total_rows, processed_rows, eligible_count, retry_count, realtime_uid, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, 'queued', $8, 0, 0, 0, $9, $10, $10) ON CONFLICT (organization_id, idempotency_key) DO NOTHING RETURNING id, status, input_hash, total_rows",
+        "parameters": [
+          "$GENERATOR.UUID",
+          "$PROTECTED.org",
+          "$PAYLOAD.program_id",
+          "$PAYLOAD.policy_version_id",
+          "$PAYLOAD.dataset_id",
+          "$PAYLOAD.idempotency_key",
+          "$PAYLOAD.input_hash",
+          "$PAYLOAD.total_rows",
+          "$PAYLOAD.realtime_uid",
+          "$DATETIME"
+        ]
+      },
+      "returnables": ["id", "status", "input_hash", "total_rows"]
+    },
+    {
+      "id": 2,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT id, status, input_hash, total_rows, (input_hash = $1) AS same_inputs FROM simulation_runs WHERE organization_id = $2 AND idempotency_key = $3 LIMIT 1",
+        "parameters": [
+          "$PAYLOAD.input_hash",
+          "$PROTECTED.org",
+          "$PAYLOAD.idempotency_key"
+        ]
+      },
+      "returnables": ["id", "status", "same_inputs", "total_rows"]
+    }
+  ],
+  "returnables": ["self_"]
+}

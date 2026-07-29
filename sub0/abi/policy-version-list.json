@@ -1,0 +1,20 @@
+{
+  "id": "policy-version-list-01",
+  "resource": "policy-version-list",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "SELECT version, status, revision, content_hash, published_at, updated_at FROM policy_versions WHERE organization_id = $1 ORDER BY version",
+        "parameters": ["$PROTECTED.org"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}

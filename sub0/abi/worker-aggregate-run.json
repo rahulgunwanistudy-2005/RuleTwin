@@ -1,0 +1,21 @@
+{
+  "id": "worker-aggregate-run-01",
+  "resource": "worker-aggregate-run",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "UPDATE simulation_runs SET status = 'completed', processed_rows = agg.processed, eligible_count = agg.eligible, completed_at = $1, updated_at = $1 FROM (SELECT COUNT(*) AS processed, SUM(CASE WHEN eligible THEN 1 ELSE 0 END) AS eligible FROM simulation_results WHERE run_id = $2) agg WHERE simulation_runs.id = $2 AND simulation_runs.organization_id = $3 AND $4 = 'service_worker' AND NOT EXISTS (SELECT 1 FROM simulation_jobs WHERE run_id = $2 AND status <> 'completed') RETURNING id, status, processed_rows, eligible_count",
+        "parameters": ["$DATETIME", "$PAYLOAD.run_id", "$PROTECTED.org", "$PROTECTED.role"]
+      },
+      "returnables": ["id", "status", "processed_rows", "eligible_count"]
+    }
+  ],
+  "returnables": ["self_"]
+}

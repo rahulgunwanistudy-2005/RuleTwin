@@ -1,0 +1,29 @@
+{
+  "id": "program-ensure-01",
+  "resource": "program-ensure",
+  "protected": {
+    "provide_as": "Authorization",
+    "extract_claims": ["id", "org", "role"]
+  },
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "main_returnable": true,
+      "sql_query": {
+        "query": "INSERT INTO programs (id, organization_id, slug, name, description, status, created_by, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, 'active', $6, $7, $7) ON CONFLICT (organization_id, slug) DO UPDATE SET name = programs.name RETURNING id, slug, status, (xmax = 0) AS created",
+        "parameters": [
+          "$PAYLOAD.id",
+          "$PROTECTED.org",
+          "$PAYLOAD.slug",
+          "$PAYLOAD.name",
+          "$PAYLOAD.description",
+          "$PROTECTED.id",
+          "$DATETIME"
+        ]
+      },
+      "returnables": ["id", "slug", "status", "created"]
+    }
+  ],
+  "returnables": ["self_"]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "reconcile-stale-jobs-01",
+  "resource": "reconcile-stale-jobs",
+  "actionables": [
+    {
+      "id": 1,
+      "mode": "QUERY",
+      "run_in_background": true,
+      "cron_job": {
+        "execution_interval": "0 */5 * * * *"
+      },
+      "sql_query": {
+        "query": "UPDATE simulation_jobs SET status = 'retrying', last_error = 'Recovered stale job.', updated_at = $1 WHERE status = 'running' AND attempts < 3 AND heartbeat_at < $2 RETURNING id, run_id, attempts",
+        "parameters": ["$DATETIME", "$PAYLOAD.stale_before"]
+      }
+    },
+    {
+      "id": 2,
+      "mode": "QUERY",
+      "run_in_background": true,
+      "sql_query": {
+        "query": "UPDATE simulation_jobs SET status = 'failed', last_error = 'Stale job exceeded retry limit.', updated_at = $1 WHERE status = 'running' AND attempts >= 3 AND heartbeat_at < $2 RETURNING id, run_id",
+        "parameters": ["$DATETIME", "$PAYLOAD.stale_before"]
+      }
+    }
+  ],
+  "returnables": ["self_"]
+}

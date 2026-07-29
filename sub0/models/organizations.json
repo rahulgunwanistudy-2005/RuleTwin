@@ -1,0 +1,27 @@
+{
+  "id": {
+    "type": "String",
+    "primary_key": true,
+    "max_length": 64
+  },
+  "name": {
+    "type": "String",
+    "max_length": 255,
+    "fts": true
+  },
+  "slug": {
+    "type": "String",
+    "max_length": 255,
+    "indexable": true
+  },
+  "status": {
+    "type": "String",
+    "max_length": 32
+  },
+  "created_at": {
+    "type": "DateTime"
+  },
+  "updated_at": {
+    "type": "DateTime"
+  }
+}

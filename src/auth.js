@@ -1,6 +1,6 @@
 import { config } from './config.js';
 import { HttpError, invariant } from './errors.js';
-import { base64UrlDecode, base64UrlEncode, hmac, safeString, uid } from './utils.js';
+import { base64UrlDecode, base64UrlEncode, hash, hmac, safeString, uid } from './utils.js';
 
 const DEMO_ORGANIZATION_ID = 'org_demo';
 
@@ -51,6 +51,10 @@ export function requireSession(request) {
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
   const payload = verifyPayload(token);
   invariant(payload.kind === 'session', 401, 'INVALID_TOKEN', 'Authentication token is invalid.');
+  // The verified session token is the credential forwarded to the backend as the Bearer JWT; the
+  // backend (Sub0 ABI / emulator) derives the authoritative org + role from it, never from the
+  // request payload. Kept server-side only; never serialized back to the client.
+  payload.token = token;
   return payload;
 }
 
@@ -83,7 +87,9 @@ export function requireApiKey(request) {
   const authorization = request.headers.authorization || '';
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
   invariant(safeString(token, config.publishedApiKey), 401, 'INVALID_API_KEY', 'A valid API key is required.');
-  return { organizationId: DEMO_ORGANIZATION_ID, role: 'api-consumer' };
+  // Only the SHA-256 hash of the presented key is ever forwarded to the backend (api_keys stores a
+  // hash + display prefix, never the plaintext key).
+  return { organizationId: DEMO_ORGANIZATION_ID, role: 'api-consumer', apiKeyHash: hash(token) };
 }
 
 export const demoOrganizationId = DEMO_ORGANIZATION_ID;
