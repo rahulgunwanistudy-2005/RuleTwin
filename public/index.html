@@ -3,76 +3,231 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="RuleTwin compiles, simulates, and compares eligibility policies before they are published." />
-    <title>RuleTwin — Policy Digital Twin</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <meta name="description" content="RuleTwin — Test policy before it tests people. A visual policy compiler, population digital twin, and simulation engine for scholarships, fellowships, and benefits." />
+    <meta property="og:title" content="RuleTwin — Test policy before it tests people." />
+    <meta property="og:description" content="Detect structural policy defects, run reproducible population simulations, and compare immutable versions before publishing." />
+    <title>RuleTwin — Test policy before it tests people.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css?v=3" />
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+    </script>
   </head>
   <body>
+    <!-- Skip link for accessibility -->
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="topbar">
-      <a class="brand" href="#builder" aria-label="RuleTwin home"><b>R</b><span>RuleTwin</span></a>
-      <div class="context"><i aria-hidden="true"></i>West Africa Creator Launch Fellowship <code id="version">v1 · Draft</code></div>
-      <button class="ghost" id="reset" type="button">Reset demo</button>
-      <button class="primary" id="publish" type="button">Publish corrected policy</button>
+
+    <!-- Custom cursor -->
+    <div id="cursor" aria-hidden="true">
+      <div id="cursor-dot"></div>
+      <div id="cursor-ring"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         JUDGE MODE CINEMATIC OVERLAY
+    ═══════════════════════════════════════════════ -->
+    <div id="judge-mode" class="judge-mode" aria-hidden="true" hidden>
+      <canvas id="judge-canvas"></canvas>
+      <div id="judge-text" class="judge-text" aria-live="assertive"></div>
+      <div id="judge-stats" class="judge-stats" hidden>
+        <div class="judge-stat" id="jstat-eligible">
+          <span class="jstat-number" id="jstat-n1">—</span>
+          <span class="jstat-label">Eligible</span>
+        </div>
+        <div class="judge-stat" id="jstat-applicants">
+          <span class="jstat-number">300</span>
+          <span class="jstat-label">Applicants</span>
+        </div>
+        <div class="judge-stat" id="jstat-changed">
+          <span class="jstat-number" id="jstat-n2">—</span>
+          <span class="jstat-label">Changed</span>
+        </div>
+      </div>
+      <div id="judge-cta" class="judge-cta" hidden>
+        <div class="judge-logo">
+          <span class="judge-logo-icon">R</span>
+          <span>RuleTwin</span>
+        </div>
+        <p class="judge-tagline">Test policy before it tests people.</p>
+        <button id="judge-explore" class="btn-judge-cta" type="button">Explore the Product</button>
+      </div>
+      <button id="judge-skip" class="judge-skip" type="button" aria-label="Exit Judge Mode">
+        <span>ESC</span> Exit
+      </button>
+      <div id="judge-progress" class="judge-progress-bar">
+        <div id="judge-progress-fill" class="judge-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TOP NAVIGATION
+    ═══════════════════════════════════════════════ -->
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#hero" aria-label="RuleTwin — back to hero">
+        <span class="brand-icon" aria-hidden="true">R</span>
+        <span class="brand-text">RuleTwin</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <button class="tnav active" type="button" data-section="hero" aria-label="Home">Home</button>
+        <button class="tnav" type="button" data-section="dashboard" aria-label="Dashboard">Dashboard</button>
+      </nav>
+      <div class="topbar-right">
+        <code id="version" class="version-badge">v1 · Draft</code>
+        <button class="btn-ghost" id="reset" type="button">Reset demo</button>
+        <button class="btn-primary" id="publish" type="button">Publish v2</button>
+      </div>
     </header>
 
-    <div class="shell">
-      <aside aria-label="Policy lifecycle">
-        <small>POLICY LIFECYCLE</small>
-        <button class="nav active" type="button" data-view="builder" aria-controls="builder" aria-current="page">01 <span>Builder</span></button>
-        <button class="nav" type="button" data-view="simulation" aria-controls="simulation">02 <span>Simulation</span></button>
-        <button class="nav" type="button" data-view="compare" aria-controls="compare">03 <span>Compare</span></button>
-        <button class="nav" type="button" data-view="api" aria-controls="api">04 <span>Decision API</span></button>
-        <button class="nav" type="button" data-view="execution" aria-controls="execution">05 <span>Execution</span></button>
-        <div class="contract">
-          <small>EXECUTION CONTRACT</small>
+    <!-- ═══════════════════════════════════════════════
+         HERO SECTION
+    ═══════════════════════════════════════════════ -->
+    <section id="hero" class="hero-section" aria-label="RuleTwin hero">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Policy Digital Twin</span>
+        </div>
+        <h1 class="hero-headline">
+          <span class="headline-line">Test policy</span>
+          <span class="headline-line accent">before it tests</span>
+          <span class="headline-line">people.</span>
+        </h1>
+        <p class="hero-subtext">
+          Detect structural defects. Run population simulations.<br />
+          Compare immutable versions. Ship with confidence.
+        </p>
+        <div class="hero-actions">
+          <button id="judge-trigger" class="btn-judge" type="button" aria-label="Run 30-second Judge Mode cinematic">
+            <span class="btn-judge-icon" aria-hidden="true">▶</span>
+            <span>Run Judge Mode</span>
+            <span class="btn-judge-time">30s</span>
+          </button>
+          <button class="btn-secondary" id="hero-dashboard" type="button" data-section="dashboard">
+            Open Dashboard
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat">
+            <strong>300</strong>
+            <span>Applicants simulated</span>
+          </div>
+          <div class="hstat-divider"></div>
+          <div class="hstat">
+            <strong>70</strong>
+            <span>Decisions changed</span>
+          </div>
+          <div class="hstat-divider"></div>
+          <div class="hstat">
+            <strong>6</strong>
+            <span>Countries affected</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="hero-scroll-hint" aria-hidden="true">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════
+         DASHBOARD SHELL
+    ═══════════════════════════════════════════════ -->
+    <section id="dashboard" class="dashboard-section" hidden aria-label="Dashboard">
+      <aside class="sidebar" aria-label="Policy lifecycle navigation">
+        <div class="sidebar-top">
+          <p class="sidebar-label">POLICY LIFECYCLE</p>
+          <nav class="sidebar-nav">
+            <button class="snav active" type="button" data-view="builder" aria-controls="builder" aria-current="page">
+              <span class="snav-num">01</span>
+              <span class="snav-name">Builder</span>
+            </button>
+            <button class="snav" type="button" data-view="simulation" aria-controls="simulation">
+              <span class="snav-num">02</span>
+              <span class="snav-name">Simulation</span>
+            </button>
+            <button class="snav" type="button" data-view="compare" aria-controls="compare">
+              <span class="snav-num">03</span>
+              <span class="snav-name">Compare</span>
+            </button>
+            <button class="snav" type="button" data-view="api" aria-controls="api">
+              <span class="snav-num">04</span>
+              <span class="snav-name">Decision API</span>
+            </button>
+            <button class="snav" type="button" data-view="execution" aria-controls="execution">
+              <span class="snav-num">05</span>
+              <span class="snav-name">Architecture</span>
+            </button>
+          </nav>
+        </div>
+        <div class="sidebar-contract">
+          <p class="sidebar-label">EXECUTION CONTRACT</p>
           <strong>Deterministic</strong>
           <span>Policy hash + input + reference snapshot</span>
         </div>
       </aside>
 
-      <main id="main-content">
-        <section id="builder" class="view active" aria-labelledby="builder-heading">
-          <div class="pagehead">
-            <div>
-              <em>VISUAL POLICY COMPILER</em>
-              <h1 id="builder-heading">Test policy before it tests people.</h1>
-              <p>Move policy nodes, inspect their scope, compile structural defects, and simulate population impact before publishing.</p>
+      <main id="main-content" class="dashboard-main">
+
+        <!-- ─── 01 BUILDER ─── -->
+        <section id="builder" class="view active" aria-labelledby="builder-heading" tabindex="-1">
+          <div class="view-head">
+            <div class="view-head-left">
+              <em class="eyebrow-text">VISUAL POLICY COMPILER</em>
+              <h1 id="builder-heading" class="view-title">Test policy before it tests people.</h1>
+              <p class="view-sub">Move policy nodes, inspect their scope, compile structural defects, and simulate population impact before publishing.</p>
             </div>
-            <div class="actions">
-              <button class="secondary" id="compile" type="button">Compile policy</button>
-              <button class="primary" id="run" type="button">Run 300-person simulation</button>
+            <div class="view-actions">
+              <button class="btn-secondary" id="compile" type="button">Compile policy</button>
+              <button class="btn-primary" id="run" type="button">Run 300-person simulation</button>
             </div>
           </div>
 
           <div class="builder-grid">
-            <div class="canvas">
-              <div class="toolbar">
-                <span><i id="policyIndicator" aria-hidden="true"></i><b id="policyTitle">Broken policy · v1</b></span>
+            <div class="canvas-card">
+              <div class="canvas-toolbar">
+                <span class="toolbar-left">
+                  <i id="policyIndicator" class="status-dot" aria-hidden="true"></i>
+                  <b id="policyTitle">Broken policy · v1</b>
+                </span>
                 <span class="toolbar-help">Drag nodes · select the pilot region to configure</span>
               </div>
               <svg id="graph" viewBox="0 0 980 570" role="img" aria-labelledby="graph-title graph-description">
                 <title id="graph-title">Eligibility policy graph</title>
                 <desc id="graph-description">A visual graph of policy conditions. Nodes can be moved and the pilot-region scope can be configured.</desc>
               </svg>
-              <footer><span>Typed policy projection</span><span id="conditionCount">11 conditions</span><code id="hash">hash …</code></footer>
+              <div class="canvas-footer">
+                <span>Typed policy projection</span>
+                <span id="conditionCount">11 conditions</span>
+                <code id="hash">hash …</code>
+              </div>
             </div>
 
-            <div class="inspector">
-              <div class="tabs" role="tablist" aria-label="Policy inspector">
-                <button class="tab active" type="button" role="tab" aria-selected="true" data-panel="findingsPanel">Findings</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="configurePanel">Configure</button>
+            <div class="inspector-card">
+              <div class="inspector-tabs" role="tablist" aria-label="Policy inspector">
+                <button class="itab active" type="button" role="tab" aria-selected="true" data-panel="findingsPanel">Findings</button>
+                <button class="itab" type="button" role="tab" aria-selected="false" data-panel="configurePanel">Configure</button>
               </div>
-              <div id="findingsPanel" class="tab-panel active" role="tabpanel">
-                <div id="findings" class="empty">
-                  <div aria-hidden="true">⌁</div>
+              <div id="findingsPanel" class="itab-panel active" role="tabpanel">
+                <div id="findings" class="empty-state">
+                  <div class="empty-icon" aria-hidden="true">⌁</div>
                   <h2>Compile to inspect</h2>
                   <p>RuleTwin checks graph structure, types, explanations, impossible paths, and population coverage.</p>
                 </div>
               </div>
-              <div id="configurePanel" class="tab-panel" role="tabpanel" hidden>
-                <div class="configure-card">
-                  <p class="eyebrow">SELECTED NODE</p>
+              <div id="configurePanel" class="itab-panel" role="tabpanel" hidden>
+                <div class="configure-panel">
+                  <p class="eyebrow-text">SELECTED NODE</p>
                   <h2>Pilot region</h2>
                   <p>Lagos, Abuja, and Kano are Nigerian pilot hubs. Choose whether this constraint is global or scoped to Nigerian applicants.</p>
                   <label for="scopeSelect">Rule scope</label>
@@ -80,92 +235,175 @@
                     <option value="global">All target countries — broken</option>
                     <option value="nigeria">Nigeria only — corrected</option>
                   </select>
-                  <button class="primary full" id="applyScope" type="button">Apply scope</button>
-                  <p class="helper">Changing scope creates a corrected draft and preserves v1 for comparison.</p>
+                  <button class="btn-primary btn-full" id="applyScope" type="button">Apply scope</button>
+                  <p class="helper-text">Changing scope creates a corrected draft and preserves v1 for comparison.</p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="simulation" class="view" hidden aria-labelledby="simulation-heading">
-          <div class="pagehead">
-            <div>
-              <em>POPULATION DIGITAL TWIN</em>
-              <h1 id="simulation-heading">Live simulation</h1>
-              <p>Persisted queue shards, actual fault recovery, idempotent result writes, and token-scoped progress.</p>
+        <!-- ─── 02 SIMULATION ─── -->
+        <section id="simulation" class="view" hidden aria-labelledby="simulation-heading" tabindex="-1">
+          <div class="view-head">
+            <div class="view-head-left">
+              <em class="eyebrow-text">POPULATION DIGITAL TWIN</em>
+              <h1 id="simulation-heading" class="view-title">Live simulation.</h1>
+              <p class="view-sub">Persisted queue shards, actual fault recovery, idempotent result writes, and token-scoped progress.</p>
             </div>
-            <button class="primary" id="startRun" type="button">Start live run</button>
+            <button class="btn-primary" id="startRun" type="button">Start live run</button>
           </div>
 
           <div class="dataset-bar">
-            <div>
+            <div class="dataset-field">
               <label for="datasetSelect">Population snapshot</label>
               <select id="datasetSelect"></select>
             </div>
-            <div>
+            <div class="dataset-field">
               <label class="file-label" for="datasetFile">Upload a CSV snapshot</label>
               <input id="datasetFile" type="file" accept=".csv,text/csv" />
             </div>
-            <p id="datasetMessage" role="status">The seeded dataset contains 300 synthetic applicants.</p>
+            <p id="datasetMessage" role="status" class="dataset-msg">The seeded dataset contains 300 synthetic applicants.</p>
           </div>
 
           <div class="sim-grid">
             <div class="run-card">
-              <div class="run-top"><span><i id="runDot" aria-hidden="true"></i><b id="runStatus" aria-live="polite">Ready</b></span><code id="runId">No active run</code></div>
-              <div class="ring">
-                <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"></circle><circle id="progressRing" class="progress" cx="60" cy="60" r="50"></circle></svg>
-                <div><strong id="pct">0%</strong><span id="rows">0 / 300</span></div>
+              <div class="run-top">
+                <span class="run-status-group">
+                  <i id="runDot" class="status-dot" aria-hidden="true"></i>
+                  <b id="runStatus" aria-live="polite">Ready</b>
+                </span>
+                <code id="runId" class="run-id">No active run</code>
+              </div>
+              <div class="ring-wrapper">
+                <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="50" class="ring-track"></circle>
+                  <circle id="progressRing" class="ring-progress" cx="60" cy="60" r="50"></circle>
+                </svg>
+                <div class="ring-center">
+                  <strong id="pct">0%</strong>
+                  <span id="rows">0 / 300</span>
+                </div>
               </div>
               <div class="shards" id="shards"></div>
               <div class="stream" id="events" aria-live="polite">Waiting for a simulation.</div>
             </div>
+
             <div class="metric-grid">
-              <article class="metric big"><span>Eligible applicants</span><strong id="eligible">—</strong><small id="rate">Run the policy to measure impact</small></article>
-              <article class="metric"><span>Worker retries</span><strong id="retries">0</strong><small>At-least-once safe</small></article>
-              <article class="metric"><span>Duplicate results</span><strong id="duplicates">0</strong><small>Unique run + applicant key</small></article>
-              <article class="metric"><span>Realtime</span><strong id="realtime">Idle</strong><small>Token-scoped channel with polling fallback</small></article>
+              <article class="metric-card big">
+                <span class="metric-label">Eligible applicants</span>
+                <strong id="eligible" class="metric-big">—</strong>
+                <small id="rate" class="metric-sub">Run the policy to measure impact</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Worker retries</span>
+                <strong id="retries" class="metric-num">0</strong>
+                <small class="metric-sub">At-least-once safe</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Duplicate results</span>
+                <strong id="duplicates" class="metric-num">0</strong>
+                <small class="metric-sub">Unique run + applicant key</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Realtime</span>
+                <strong id="realtime" class="metric-num">Idle</strong>
+                <small class="metric-sub">Token-scoped channel with polling fallback</small>
+              </article>
             </div>
           </div>
         </section>
 
-        <section id="compare" class="view" hidden aria-labelledby="compare-heading">
-          <div class="pagehead">
-            <div><em>POLICY REGRESSION</em><h1 id="compare-heading">One fix. Seventy changed decisions.</h1><p>Compare immutable versions against the identical population snapshot.</p></div>
-            <button class="primary" id="fix" type="button">Apply correct Nigeria scope</button>
+        <!-- ─── 03 COMPARE ─── -->
+        <section id="compare" class="view" hidden aria-labelledby="compare-heading" tabindex="-1">
+          <div class="view-head">
+            <div class="view-head-left">
+              <em class="eyebrow-text">POLICY REGRESSION</em>
+              <h1 id="compare-heading" class="view-title">One fix. Seventy changed decisions.</h1>
+              <p class="view-sub">Compare immutable versions against the identical population snapshot.</p>
+            </div>
+            <button class="btn-primary" id="fix" type="button">Apply correct Nigeria scope</button>
           </div>
           <div class="compare-hero">
-            <article class="stat bad"><span>v1 · Broken</span><strong>15</strong><small>eligible of 300</small></article>
-            <div class="delta"><b>+70</b><span aria-hidden="true">━━━━━━➜</span><small>ineligible → eligible</small></div>
-            <article class="stat good"><span>v2 · Corrected</span><strong>85</strong><small>eligible of 300</small></article>
+            <article class="stat-card bad">
+              <span class="stat-version">v1 · Broken</span>
+              <strong class="stat-num">15</strong>
+              <small class="stat-sub">eligible of 300</small>
+            </article>
+            <div class="compare-delta">
+              <b class="delta-num">+70</b>
+              <span class="delta-arrow" aria-hidden="true">━━━━➜</span>
+              <small class="delta-label">ineligible → eligible</small>
+            </div>
+            <article class="stat-card good">
+              <span class="stat-version">v2 · Corrected</span>
+              <strong class="stat-num">85</strong>
+              <small class="stat-sub">eligible of 300</small>
+            </article>
           </div>
           <div class="compare-grid">
-            <article class="panel"><h2>Eligibility by country</h2><div id="countries"></div></article>
-            <article class="panel"><h2>Changed decision trace <small id="traceId"></small></h2><div class="chips" id="changed"></div><div id="trace" class="trace">Select a changed applicant.</div></article>
+            <article class="panel-card"><h2>Eligibility by country</h2><div id="countries"></div></article>
+            <article class="panel-card"><h2>Changed decision trace <small id="traceId"></small></h2><div class="chip-group" id="changed"></div><div id="trace" class="trace-view">Select a changed applicant.</div></article>
           </div>
         </section>
 
-        <section id="api" class="view" hidden aria-labelledby="api-heading">
-          <div class="pagehead"><div><em>IMMUTABLE DECISION API</em><h1 id="api-heading">Deploy policy with its explanation attached.</h1><p>Version-pinned evaluations, timestamped HMAC webhooks, and payload-aware duplicate suppression.</p></div><code class="endpoint">POST /api/v1/evaluate/…</code></div>
+        <!-- ─── 04 DECISION API ─── -->
+        <section id="api" class="view" hidden aria-labelledby="api-heading" tabindex="-1">
+          <div class="view-head">
+            <div class="view-head-left">
+              <em class="eyebrow-text">IMMUTABLE DECISION API</em>
+              <h1 id="api-heading" class="view-title">Deploy policy with its explanation attached.</h1>
+              <p class="view-sub">Version-pinned evaluations, timestamped HMAC webhooks, and payload-aware duplicate suppression.</p>
+            </div>
+            <code class="endpoint-badge">POST /api/v1/evaluate/…</code>
+          </div>
           <div class="api-grid">
-            <article class="panel"><h2>Sample applicant</h2><pre id="request"></pre><button class="primary" id="evaluate" type="button">Evaluate policy</button><button class="secondary" id="webhook" type="button">Replay signed webhook twice</button></article>
-            <article class="panel"><h2>Explainable response <small id="responseStatus">Awaiting request</small></h2><pre id="response">{ "decision": "—" }</pre></article>
+            <article class="panel-card">
+              <h2>Sample applicant</h2>
+              <pre id="request" class="code-block"></pre>
+              <div class="api-buttons">
+                <button class="btn-primary" id="evaluate" type="button">Evaluate policy</button>
+                <button class="btn-secondary" id="webhook" type="button">Replay signed webhook twice</button>
+              </div>
+            </article>
+            <article class="panel-card">
+              <h2>Explainable response <small id="responseStatus" class="response-status">Awaiting request</small></h2>
+              <pre id="response" class="code-block">{ "decision": "—" }</pre>
+            </article>
           </div>
-          <div class="reliability"><button class="danger" id="immutable" type="button">Attempt to edit published version</button><span id="reliabilityText">Production controls are exercised through backend invariants.</span></div>
+          <div class="reliability-bar">
+            <button class="btn-danger" id="immutable" type="button">Attempt to edit published version</button>
+            <span id="reliabilityText">Production controls are exercised through backend invariants.</span>
+          </div>
         </section>
 
-        <section id="execution" class="view" hidden aria-labelledby="execution-heading">
-          <div class="pagehead"><div><em>TECHNICAL IMPLEMENTATION</em><h1 id="execution-heading">The infrastructure is part of the product.</h1><p>The local implementation is fully runnable. Account-specific Sub0 and LingoQL deployment remains explicitly marked as an integration requirement.</p></div></div>
-          <div id="compliance" class="compliance"></div>
-          <div id="services" class="services"></div>
-          <div class="flow">Visual builder → validated API → durable queue → idempotent worker → realtime → trace</div>
-          <article class="panel"><h2>Audit evidence</h2><div id="audit"></div></article>
+        <!-- ─── 05 ARCHITECTURE ─── -->
+        <section id="execution" class="view" hidden aria-labelledby="execution-heading" tabindex="-1">
+          <div class="view-head">
+            <div class="view-head-left">
+              <em class="eyebrow-text">TECHNICAL IMPLEMENTATION</em>
+              <h1 id="execution-heading" class="view-title">The infrastructure is part of the product.</h1>
+              <p class="view-sub">The local implementation is fully runnable. Account-specific Sub0 and LingoQL deployment remains explicitly marked as an integration requirement.</p>
+            </div>
+          </div>
+          <div id="compliance" class="compliance-grid"></div>
+          <div id="services" class="services-grid"></div>
+          <div class="flow-banner">
+            Visual builder → validated API → durable queue → idempotent worker → realtime → trace
+          </div>
+          <article class="panel-card">
+            <h2>Audit evidence</h2>
+            <div id="audit" class="audit-list"></div>
+          </article>
         </section>
+
       </main>
-    </div>
+    </section>
 
-    <div id="toast" role="status" aria-live="polite"></div>
+    <!-- Toast notifications -->
+    <div id="toast" role="status" aria-live="polite" class="toast-container"></div>
+
     <script src="/config.js"></script>
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="/app.js?v=4"></script>
   </body>
 </html>
