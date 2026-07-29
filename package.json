@@ -23,6 +23,7 @@
     "sub0:bootstrap": "node scripts/sub0-bootstrap.js",
     "sub0:verify": "node scripts/sub0-verify.js",
     "test:sub0": "NODE_ENV=test node --test --test-concurrency=1 tests/sub0-*.test.js",
+    "test:sub0-data-plane": "NODE_ENV=test node --test --test-concurrency=1 tests/sub0-data-plane.test.js",
     "migrate:down": "node scripts/migrate-down.js"
   },
   "license": "MIT"
