@@ -97,6 +97,12 @@ let heroNodes = [], heroEdges = [], heroParticles = [];
 let mouse3D = { x: 0, y: 0 };
 let heroGroup, particleSystem;
 
+let heroRaycaster, heroPointer;
+let heroBaseGeometry, heroInstancedMesh;
+let dummy = new THREE.Object3D();
+let v3 = new THREE.Vector3();
+let hoverPoint = new THREE.Vector3(999, 999, 999);
+
 function initHeroCanvas() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const canvas = byId('hero-canvas');
@@ -120,10 +126,10 @@ function initHeroCanvas() {
   const dirLight = new THREE.DirectionalLight(0xffe0e8, 1.5);
   dirLight.position.set(5, 10, 12);
   heroScene.add(dirLight);
-  const magentaLight = new THREE.PointLight(0x9e0a3f, 8, 40); // Deep rich magenta light
+  const magentaLight = new THREE.PointLight(0x8b0000, 8, 40); // Deep rich magenta light
   magentaLight.position.set(0, 0, 8);
   heroScene.add(magentaLight);
-  const fillLight = new THREE.PointLight(0x6e0030, 3, 25);
+  const fillLight = new THREE.PointLight(0x5c0000, 3, 25);
   fillLight.position.set(10, -5, 5);
   heroScene.add(fillLight);
 
@@ -160,151 +166,129 @@ function initHeroCanvas() {
   }, { passive: true });
 }
 
-// Node positions — larger scale, clearly visible at camera distance
-// Camera is at z=16, nodes are much larger now
-const CRYSTAL_NODES = [
-  { id: 0,  pos: [ 0,   4.5, 0],   color: 0xc2185b, size: 1.3,  type: 'input'     }, // Countries — rich magenta
-  { id: 1,  pos: [-3.5, 1.5, 0.5], color: 0x8e1045, size: 0.85, type: 'condition' }, // Age — dark plum
-  { id: 2,  pos: [ 3.5, 1.5, 0.5], color: 0x8e1045, size: 0.85, type: 'condition' }, // Income
-  { id: 3,  pos: [-2.8,-0.5,-0.5], color: 0xd32f2f, size: 1.0,  type: 'danger'    }, // Region — RED danger
-  { id: 4,  pos: [ 2.8,-0.5,-0.5], color: 0x8e1045, size: 0.85, type: 'condition' }, // Portfolio
-  { id: 5,  pos: [-4.5,-3.0, 0],   color: 0x6e0030, size: 0.70, type: 'condition' }, // Nigeria — deep wine
-  { id: 6,  pos: [ 4.5,-3.0, 0],   color: 0x6e0030, size: 0.70, type: 'condition' }, // Experience
-  { id: 7,  pos: [ 0,  -5.5, 0.5], color: 0x2e7d5a, size: 1.4,  type: 'outcome'   }, // Eligible — deep green
-  { id: 8,  pos: [-1.5, 3.2,-1.5], color: 0x8e1045, size: 0.60, type: 'condition' }, // Verified
-  { id: 9,  pos: [ 1.5, 3.2,-1.5], color: 0x8e1045, size: 0.60, type: 'condition' }, // Consent
-  { id: 10, pos: [ 0,   0.8, 1.8], color: 0x6e0030, size: 0.68, type: 'condition' }, // Status
-  { id: 11, pos: [-1.2,-2.5,-2.0], color: 0x6e0030, size: 0.60, type: 'condition' }, // Complete
-];
-
-const CRYSTAL_EDGES = [
-  [0,1],[0,2],[0,8],[0,9],[0,10],
-  [1,3],[2,4],[8,3],[9,4],[10,11],
-  [3,5],[4,6],[5,7],[6,7],[11,7],
-  [1,10],[2,10],[3,4],
-];
-
 function buildPolicyCrystal() {
-  const nodeGeo = new THREE.SphereGeometry(1, 28, 28);
+  heroBaseGeometry = new THREE.IcosahedronGeometry(7.5, 3); // High detail, radius 7.5
 
-  heroNodes = CRYSTAL_NODES.map((nd) => {
-    const color = new THREE.Color(nd.color);
-    // Strong emissive so nodes glow visibly against dark background
-    const emissiveI = nd.type === 'outcome' ? 0.8 :
-                      nd.type === 'danger'  ? 1.0 :
-                      nd.type === 'input'   ? 0.6 : 0.4;
-    const mat = new THREE.MeshStandardMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: emissiveI,
-      roughness: 0.2,
-      metalness: 0.15,
-    });
-    const mesh = new THREE.Mesh(nodeGeo, mat);
-    mesh.scale.setScalar(nd.size);
-    mesh.position.set(...nd.pos);
-    mesh.userData = { ...nd, phase: Math.random() * Math.PI * 2 };
-    heroGroup.add(mesh);
-    return mesh;
+  const posAttribute = heroBaseGeometry.attributes.position;
+  const vertexCount = posAttribute.count;
+
+  // 1. Instanced Mesh for Nodes (Deep Red/Burgundy)
+  const nodeGeo = new THREE.SphereGeometry(0.06, 8, 8);
+  const nodeMat = new THREE.MeshStandardMaterial({
+    color: 0x8b0000,       // Deep red
+    emissive: 0x8b0000,    // Rich magenta/red glow
+    emissiveIntensity: 0.8,
+    roughness: 0.2,
+    metalness: 0.4,
   });
 
-  // Edges as LineSegments — much more visible than thin cylinders
-  const edgePoints = [];
-  const edgeColors = [];
-  CRYSTAL_EDGES.forEach(([a, b]) => {
-    edgePoints.push(...CRYSTAL_NODES[a].pos, ...CRYSTAL_NODES[b].pos);
-    // Magenta-tinted edge color
-    edgeColors.push(0.7, 0.2, 0.4,  0.7, 0.2, 0.4);
+  heroInstancedMesh = new THREE.InstancedMesh(nodeGeo, nodeMat, vertexCount);
+  heroGroup.add(heroInstancedMesh);
+
+  // 2. Wireframe for edges
+  const wireGeo = new THREE.WireframeGeometry(heroBaseGeometry);
+  const wireMat = new THREE.LineBasicMaterial({
+    color: 0x8b0000,
+    transparent: true,
+    opacity: 0.18,
+    linewidth: 1,
   });
-  const edgeGeo = new THREE.BufferGeometry();
-  edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgePoints, 3));
-  edgeGeo.setAttribute('color',    new THREE.Float32BufferAttribute(edgeColors, 3));
-  const edgeMat = new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.5, linewidth: 1,
+  heroEdges = [new THREE.LineSegments(wireGeo, wireMat)];
+  heroGroup.add(heroEdges[0]);
+
+  // 3. Invisible sphere for perfect mouse raycasting
+  heroRaycaster = new THREE.Raycaster();
+  heroPointer = new THREE.Vector2(-999, -999);
+  const hitGeo = new THREE.SphereGeometry(7.5, 32, 32);
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+  hitMesh.name = "hitMesh";
+  heroGroup.add(hitMesh);
+
+  // Store original positions for breathing
+  heroBaseGeometry.userData.originalPositions = new Float32Array(posAttribute.array);
+
+  // Bind accurate raycaster mouse move
+  document.addEventListener('mousemove', (e) => {
+    const canvas = byId('hero-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    heroPointer.x = (x / rect.width) * 2 - 1;
+    heroPointer.y = -(y / rect.height) * 2 + 1;
   });
-  const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
-  heroGroup.add(edgeLines);
-  heroEdges = [edgeLines]; // store as single object
 }
 
 function buildParticleSystem() {
-  const count = 220;
-  const positions = new Float32Array(count * 3);
-  const colors    = new Float32Array(count * 3);
-
-  for (let i = 0; i < count; i++) {
-    // Cluster around the network
-    positions[i*3  ] = (Math.random() - 0.5) * 18;
-    positions[i*3+1] = (Math.random() - 0.5) * 16;
-    positions[i*3+2] = (Math.random() - 0.5) * 6;
-    // Magenta/dark plum particle colors for contrast against cream
-    colors[i*3  ] = 0.76; // R (c2 = 194)
-    colors[i*3+1] = 0.09; // G (18)
-    colors[i*3+2] = 0.35; // B (5b)
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
-
-  const mat = new THREE.PointsMaterial({
-    vertexColors: true,
-    sizeAttenuation: true,
-    size: 0.12,          // visible individual dots
-    transparent: true,
-    opacity: 0.9,        // more opaque
-    depthWrite: false,
-    blending: THREE.NormalBlending, // Normal blending since background is light
-  });
-
-  particleSystem = new THREE.Points(geo, mat);
-  heroGroup.add(particleSystem);
-  heroParticles = { geo, positions, velocities: Array.from({ length: count }, () => ({
-    vx: (Math.random()-0.5)*0.003,
-    vy: (Math.random()-0.5)*0.003,
-    vz: (Math.random()-0.5)*0.002,
-  })) };
+  // Minimalist: Removing chaotic particles in favor of the clean, massive interactive sphere.
+  heroParticles = null;
 }
 
 let heroTime = 0;
 function animateHero() {
   heroAnimId = requestAnimationFrame(animateHero);
-  heroTime += 0.008;
+  heroTime += 0.015;
 
-  // Slow auto-rotation + mouse parallax
-  const targetRotY = mouse3D.x * 0.18 + heroTime * 0.004 * 0.5; // slow drift
-  heroGroup.rotation.y += (targetRotY - heroGroup.rotation.y) * 0.03;
-  heroGroup.rotation.x += (-mouse3D.y * 0.10 - heroGroup.rotation.x) * 0.03;
+  // Slow majestic drift + slight mouse parallax
+  const targetRotY = mouse3D.x * 0.12 + heroTime * 0.0025; 
+  heroGroup.rotation.y += (targetRotY - heroGroup.rotation.y) * 0.04;
+  heroGroup.rotation.x += (-mouse3D.y * 0.08 - heroGroup.rotation.x) * 0.04;
 
-  // Node breathing — strong pulse so they're clearly alive
-  heroNodes.forEach((mesh) => {
-    const { phase, size, type } = mesh.userData;
-    const pulse = 1 + Math.sin(heroTime * 1.6 + phase) * 0.08;
-    mesh.scale.setScalar(size * pulse);
-    // Animate emissive intensity for all types
-    const baseEmit = type === 'outcome' ? 0.8 : type === 'danger' ? 1.0 : type === 'input' ? 0.6 : 0.4;
-    mesh.material.emissiveIntensity = baseEmit + Math.sin(heroTime * 2.2 + phase) * 0.25;
-  });
-
-  // Edge pulse
-  if (heroEdges[0]) {
-    heroEdges[0].material.opacity = 0.4 + Math.sin(heroTime * 1.2) * 0.2;
-  }
-
-  // Particles drift
-  if (heroParticles) {
-    const pos = heroParticles.positions;
-    const vel = heroParticles.velocities;
-    for (let i = 0; i < vel.length; i++) {
-      pos[i*3  ] += vel[i].vx;
-      pos[i*3+1] += vel[i].vy;
-      pos[i*3+2] += vel[i].vz;
-      if (Math.abs(pos[i*3  ]) > 9)  vel[i].vx *= -1;
-      if (Math.abs(pos[i*3+1]) > 8)  vel[i].vy *= -1;
-      if (Math.abs(pos[i*3+2]) > 3)  vel[i].vz *= -1;
+  // Interactivity check
+  heroRaycaster.setFromCamera(heroPointer, heroCamera);
+  const hitMesh = heroGroup.children.find(c => c.name === "hitMesh");
+  if (hitMesh) {
+    const intersects = heroRaycaster.intersectObject(hitMesh);
+    if (intersects.length > 0) {
+      hoverPoint.copy(intersects[0].point);
+      heroGroup.worldToLocal(hoverPoint);
+    } else {
+      hoverPoint.set(999, 999, 999); // off screen
     }
-    heroParticles.geo.attributes.position.needsUpdate = true;
   }
+
+  // Update geometry (breathing + hover repulse/scale)
+  const posAttr = heroBaseGeometry.attributes.position;
+  const origPos = heroBaseGeometry.userData.originalPositions;
+  
+  for (let i = 0; i < posAttr.count; i++) {
+    const ox = origPos[i * 3];
+    const oy = origPos[i * 3 + 1];
+    const oz = origPos[i * 3 + 2];
+    
+    // Complex organic noise based on position and time
+    const noise = Math.sin(ox * 1.5 + heroTime) * Math.cos(oy * 1.5 + heroTime) * 0.06;
+    const nx = ox + ox * noise;
+    const ny = oy + oy * noise;
+    const nz = oz + oz * noise;
+    
+    posAttr.setXYZ(i, nx, ny, nz);
+    
+    v3.set(nx, ny, nz);
+    const dist = v3.distanceTo(hoverPoint);
+    
+    let scale = 1.0;
+    // Interactive swell when hovered
+    if (dist < 3.0) {
+      scale = 1.0 + Math.pow((3.0 - dist) * 0.8, 2); // scales up smoothly and significantly
+      
+      // Pull nodes slightly towards the mouse for a magnetic feel
+      v3.lerp(hoverPoint, (3.0 - dist) * 0.15);
+      posAttr.setXYZ(i, v3.x, v3.y, v3.z);
+    }
+    
+    dummy.position.copy(v3);
+    dummy.scale.setScalar(scale);
+    dummy.updateMatrix();
+    heroInstancedMesh.setMatrixAt(i, dummy.matrix);
+  }
+  
+  posAttr.needsUpdate = true;
+  heroInstancedMesh.instanceMatrix.needsUpdate = true;
+
+  // Subtle wireframe pulse
+  if (heroEdges[0]) heroEdges[0].material.opacity = 0.15 + Math.sin(heroTime * 1.2) * 0.05;
 
   heroRenderer.render(heroScene, heroCamera);
 }
@@ -370,6 +354,29 @@ function bindTopbarScroll() {
 // ═══════════════════════════════════════════════════════════════
 //  JUDGE MODE — 30-SECOND CINEMATIC
 // ═══════════════════════════════════════════════════════════════
+
+// Data for Judge Mode Network (Deep Red Theme)
+const CRYSTAL_NODES = [
+  { id: 0,  pos: [ 0,   4.5, 0],   color: 0x8b0000, size: 1.3,  type: 'input'     }, 
+  { id: 1,  pos: [-3.5, 1.5, 0.5], color: 0x5c0000, size: 0.85, type: 'condition' }, 
+  { id: 2,  pos: [ 3.5, 1.5, 0.5], color: 0x5c0000, size: 0.85, type: 'condition' }, 
+  { id: 3,  pos: [-2.8,-0.5,-0.5], color: 0xd32f2f, size: 1.0,  type: 'danger'    }, 
+  { id: 4,  pos: [ 2.8,-0.5,-0.5], color: 0x5c0000, size: 0.85, type: 'condition' }, 
+  { id: 5,  pos: [-4.5,-3.0, 0],   color: 0x5c0000, size: 0.70, type: 'condition' }, 
+  { id: 6,  pos: [ 4.5,-3.0, 0],   color: 0x5c0000, size: 0.70, type: 'condition' }, 
+  { id: 7,  pos: [ 0,  -5.5, 0.5], color: 0x8b0000, size: 1.4,  type: 'outcome'   }, 
+  { id: 8,  pos: [-1.5, 3.2,-1.5], color: 0x5c0000, size: 0.60, type: 'condition' }, 
+  { id: 9,  pos: [ 1.5, 3.2,-1.5], color: 0x5c0000, size: 0.60, type: 'condition' }, 
+  { id: 10, pos: [ 0,   0.8, 1.8], color: 0x5c0000, size: 0.68, type: 'condition' }, 
+  { id: 11, pos: [-1.2,-2.5,-2.0], color: 0x5c0000, size: 0.60, type: 'condition' }, 
+];
+
+const CRYSTAL_EDGES = [
+  [0,1],[0,2],[0,8],[0,9],[0,10],
+  [1,3],[2,4],[8,3],[9,4],[10,11],
+  [3,5],[4,6],[5,7],[6,7],[11,7],
+  [1,10],[2,10],[3,4],
+];
 let judgeScene, judgeCamera, judgeRenderer, judgeAnimId;
 let judgeRunning = false, judgeTimer = null;
 let jNodes = [], jEdges = [], jParticleSystem, jGroup;
@@ -427,13 +434,13 @@ function initJudgeScene() {
   judgeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   judgeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   judgeRenderer.setSize(window.innerWidth, window.innerHeight);
-  judgeRenderer.setClearColor(0x0a0706, 1);
+  judgeRenderer.setClearColor(0xfdfbf7, 1);
 
-  judgeScene.add(new THREE.AmbientLight(0xfff0f4, 0.25));
-  const pointA = new THREE.PointLight(0xc2185b, 3, 40);
+  judgeScene.add(new THREE.AmbientLight(0xffffff, 1.2));
+  const pointA = new THREE.PointLight(0x8b0000, 8, 40);
   pointA.position.set(-6, 6, 8);
   judgeScene.add(pointA);
-  const pointB = new THREE.PointLight(0x7b9ef5, 1.5, 30);
+  const pointB = new THREE.PointLight(0x5c0000, 3, 30);
   pointB.position.set(8, -4, 5);
   judgeScene.add(pointB);
 
@@ -462,7 +469,7 @@ function buildJudgeNetwork() {
     const col = new THREE.Color(nd.color);
     const mat = new THREE.MeshStandardMaterial({
       color: col, emissive: col,
-      emissiveIntensity: nd.type === 'outcome' ? 0.3 : 0.06,
+      emissiveIntensity: nd.type === 'outcome' ? 0.8 : 0.4,
       roughness: 0.3, metalness: 0.15,
       transparent: true, opacity: 0,
     });
